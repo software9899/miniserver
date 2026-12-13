@@ -11,3 +11,7 @@ __pycache__/
 # patch/: release output, keep only its README (app/dist and app/build are covered above)
 /patch/*
 !/patch/README.md
+
+# app/mac/: installer output sits next to source/, keep it out of git
+/app/mac/*
+!/app/mac/source/

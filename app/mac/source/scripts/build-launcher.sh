@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-LAUNCHER="dist/MiniServe Launcher.app"
+LAUNCHER="../MiniServe Launcher.app"
 mkdir -p "$LAUNCHER/Contents/MacOS" build/swift-cache
 python3 - "$LAUNCHER/Contents/Info.plist" <<'PY'
 import plistlib,sys
@@ -17,4 +17,4 @@ xcrun swiftc macos/Launcher.swift macos/ReleasePath.swift macos/NativeServer.swi
   -o "$LAUNCHER/Contents/MacOS/MiniServeLauncher"
 codesign --force --deep --sign - "$LAUNCHER"
 codesign --verify --deep --strict "$LAUNCHER"
-printf '%s\n' 'Launcher ready. Open app/mac/dist/MiniServe Launcher.app; it follows patch/current.json.'
+printf '%s\n' 'Launcher ready. Open app/mac/MiniServe Launcher.app; it follows patch/current.json.'

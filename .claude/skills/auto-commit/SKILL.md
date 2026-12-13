@@ -14,7 +14,7 @@ Commit on the current branch (this repo works on `main`). Never push, never amen
 2. Skip the commit and tell the user why when:
    - a merge/rebase is in progress, or there are conflict markers;
    - tests you ran for this change failed (commit only work that passed, or say plainly it is untested, e.g. Swift could not compile).
-3. Never stage secrets or generated output: `.env*`, `*.p12`, `*.pfx`, `*.pem`, `*.key`, credentials/token files, `.claude/settings.local.json`, `app/*/dist/`, `app/*/build/`, `patch/` (except `patch/README.md`), `state/`, `site-data/`, `backups/`. If one of these shows as changed, leave it out and mention it.
+3. Never stage secrets or generated output: `.env*`, `*.p12`, `*.pfx`, `*.pem`, `*.key`, credentials/token files, `.claude/settings.local.json`, `app/mac/MiniServe-Latest.*`, `app/mac/MiniServe Launcher.app`, `app/*/source/build/`, `patch/` (except `patch/README.md`), `state/`, `site-data/`, `backups/`. If one of these shows as changed, leave it out and mention it.
 4. Stage files by name (`git add <paths>`), not `git add -A`, so nothing unrelated slips in. Include untracked files only if they belong to the change.
 5. Message:
    - Subject ≤ 72 chars, imperative, says what changed (not "update"), e.g. `Split dist into install/ and patch/ folders`.

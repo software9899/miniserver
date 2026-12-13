@@ -9,8 +9,10 @@
 ```text
 miniserver/
   app/                ติดตั้งครั้งเดียว แยกตามระบบปฏิบัติการ
-    mac/              source + ตัวติดตั้ง macOS (ใช้งานได้แล้ว)
-      dist/           MiniServe-Latest.pkg/.zip, MiniServe Launcher.app
+    mac/              macOS (ใช้งานได้แล้ว)
+      MiniServe-Latest.pkg   ← ดับเบิลคลิกตัวนี้เพื่อติดตั้งบน Mac (มีหลัง build)
+      MiniServe Launcher.app, MiniServe-Latest.zip, SHA256SUMS.txt
+      source/         source code ของแอป Mac (macos/, portal/, scripts/, tests/ ...)
     windows/          ยังไม่มี (เตรียมโฟลเดอร์ไว้)
     linux/            ยังไม่มี (เตรียมโฟลเดอร์ไว้)
   patch/              ที่เดียวสำหรับอัปเดต แอปมาอ่านที่นี่ทุกครั้ง
@@ -39,7 +41,7 @@ miniserver/
 - Launcher อ่าน `patch/` จากโฟลเดอร์ในเครื่องหรือโฟลเดอร์ที่ผู้ใช้เลือก (**เลือก Path เอง**) เช่นโฟลเดอร์แชร์ ยัง**ไม่ได้ดาวน์โหลด patch จากอินเทอร์เน็ตเอง** ถ้าต้องการอัปเดตผ่านเน็ตต้องเพิ่ม update server + ตรวจลายเซ็นก่อน
 - เครื่องที่ติดตั้งจาก `.pkg` และไม่ได้ชี้ไปที่ `patch/` จะใช้ release ที่มากับตัวติดตั้ง (คัดลอกไว้ที่ `~/Library/Application Support/MiniServe/updates/`) จนกว่าจะเลือก Path มาที่ `patch/`
 - release ใน `patch/` ตอนนี้เป็นของ Mac เท่านั้น เมื่อมี Windows/Linux แต่ละระบบต้องมี pointer ของตัวเองใน `patch/` เพราะไฟล์แอปใช้ข้ามระบบไม่ได้
-- Launcher ใน `app/mac/dist/` หา `patch/current.json` ที่ชั้นบนสุดของ repo ให้อัตโนมัติ
+- Launcher ใน `app/mac/` หา `patch/current.json` ที่ชั้นบนสุดของ repo ให้อัตโนมัติ
 
 **landing = หน้าเว็บสำหรับหาลูกค้า** หน้า static แนะนำบริการและแพ็กเกจ (Starter 99 / Pro 299 บาท ต่อ 30 วัน) ปุ่มสมัครพาไปที่ Customer Portal (`/#register`) ซึ่งเป็นที่สมัครสมาชิก เลือกแพ็กเกจ และแจ้งโอนจริง ก่อนเปิดให้คนภายนอกเข้า ต้องตั้ง URL สาธารณะของ Portal ใน `landing/config.js` แล้วเอา `landing/` ไปเปิดเป็นเว็บผ่าน Hosting ของ MiniServe หรือ static hosting อื่น ดู `landing/README.md`
 
@@ -53,7 +55,7 @@ miniserver/
 
 Includes prorated upgrades with unchanged expiry, prepaid next-period downgrades, 30-day renewals, cancellation at the end of paid service, resume before expiry, reactivation by a new approved purchase, and cancellation of unpaid orders. Downgrade quotas are checked without deleting customer files. All paid changes still require manual bank-transfer approval.
 
-The Mac app also includes a local-owner-only test account reset with a recovery backup; verified paid accounts and administrators cannot be wiped this way. Schema 3 preserves schema 2 paid subscriptions. See [the complete Thai guide](app/mac/docs/CUSTOMER-PORTAL.md) for pricing, timing and limitations.
+The Mac app also includes a local-owner-only test account reset with a recovery backup; verified paid accounts and administrators cannot be wiped this way. Schema 3 preserves schema 2 paid subscriptions. See [the complete Thai guide](app/mac/source/docs/CUSTOMER-PORTAL.md) for pricing, timing and limitations.
 
 ## Customer Portal 0.6.0
 
@@ -61,15 +63,15 @@ Manual bank transfer: customer creates an order, sees the receiving bank account
 
 The customer dashboard shows storage used, total quota, remaining space, percentage and per-site current/history bytes. Existing simulated orders are labelled as legacy; their entitlements are removed without deleting users or website files. Portal data migrates to schema 2 and is not compatible with the 0.5.x Portal.
 
-Open **Customer Portal** in MiniServe, start it, wait for local identity verification, then open `http://127.0.0.1:18090`. See [the Thai Customer Portal guide](app/mac/docs/CUSTOMER-PORTAL.md) for the complete bank-review workflow, migration and current limitations. Bank verification is manual; no transfer is initiated or automatically confirmed by MiniServe.
+Open **Customer Portal** in MiniServe, start it, wait for local identity verification, then open `http://127.0.0.1:18090`. See [the Thai Customer Portal guide](app/mac/source/docs/CUSTOMER-PORTAL.md) for the complete bank-review workflow, migration and current limitations. Bank verification is manual; no transfer is initiated or automatically confirmed by MiniServe.
 
 ## เริ่มใช้งาน
 
-**ติดตั้งครั้งแรก:** เปิด `app/mac/dist/MiniServe-Latest.pkg` แล้วเปิด MiniServe จาก Applications ตัวติดตั้งรวม Launcher และ release ปัจจุบัน เมื่อเปิดครั้งแรก Launcher จะคัดลอก release ไปยังพื้นที่ผู้ใช้ จึงอัปเดตภายหลังได้โดยไม่ต้องใช้สิทธิ์เขียน Applications
+**ติดตั้งครั้งแรก:** เปิด `app/mac/MiniServe-Latest.pkg` แล้วเปิด MiniServe จาก Applications ตัวติดตั้งรวม Launcher และ release ปัจจุบัน เมื่อเปิดครั้งแรก Launcher จะคัดลอก release ไปยังพื้นที่ผู้ใช้ จึงอัปเดตภายหลังได้โดยไม่ต้องใช้สิทธิ์เขียน Applications
 
 Launcher 1.2 เปิดโหมด **เลือก Path รุ่นล่าสุดอัตโนมัติ** เป็นค่าเริ่มต้น โดยอ่าน `current.json` ข้าง Launcher หรือในพื้นที่อัปเดตของผู้ใช้ ไม่ติดอยู่กับ path รุ่นเก่าที่เคยบันทึกไว้ หากต้องการแหล่งอื่นให้กด **เลือก Path เอง** การอัปเดตยังต้องมี release ใหม่ในแหล่งนั้น และต้อง Quit engine รุ่นเดิมก่อนสลับรุ่น
 
-**ถ้าใช้จาก source อยู่แล้ว:** เปิด `app/mac/dist/MiniServe Launcher.app` ตัวเดิม Launcher จะโหลด `patch/current.json` เอง และกดเปิด MiniServe ไม่ต้องติดตั้ง `.pkg` ใหม่ หาก Launcher รุ่นเก่ายังเปิดอยู่ให้ปิดก่อน
+**ถ้าใช้จาก source อยู่แล้ว:** เปิด `app/mac/MiniServe Launcher.app` ตัวเดิม Launcher จะโหลด `patch/current.json` เอง และกดเปิด MiniServe ไม่ต้องติดตั้ง `.pkg` ใหม่ หาก Launcher รุ่นเก่ายังเปิดอยู่ให้ปิดก่อน
 
 ข้อมูลเว็บ/config เดิมยังอยู่ที่ `~/Library/Application Support/MiniServe/` การเปลี่ยนเวอร์ชันไม่ได้ย้ายหรือลบเว็บไซต์เดิม
 
@@ -79,7 +81,7 @@ Launcher 1.2 เปิดโหมด **เลือก Path รุ่นล่�
 4. หากต้องการให้คนทั่วไปเข้า เลือก **Network & Domains → Public URL**
 5. รอสถานะตรวจ URL ผ่าน แล้วคัดลอกลิงก์จากหน้า Hosting หรือ Public URL
 
-ตัวติดตั้งเผยแพร่เพียง **MiniServe-Latest.pkg และ MiniServe-Latest.zip** ซึ่งเป็นรุ่นเดียวกัน ดูเลขเวอร์ชัน/build ID ได้ใน `app/mac/dist/release-info.json`, Launcher และตัวแอป ไฟล์ release ภายในยังเก็บแยกเพื่อไม่เขียนทับเวอร์ชันที่กำลังรัน
+ตัวติดตั้งเผยแพร่เพียง **MiniServe-Latest.pkg และ MiniServe-Latest.zip** ซึ่งเป็นรุ่นเดียวกัน ดูเลขเวอร์ชัน/build ID ได้ใน `app/mac/release-info.json`, Launcher และตัวแอป ไฟล์ release ภายในยังเก็บแยกเพื่อไม่เขียนทับเวอร์ชันที่กำลังรัน
 
 ## แผนปรับปรุงที่นำมาใช้ใน 0.4.0
 
@@ -156,7 +158,7 @@ Rollback รุ่นนี้ใช้ config schema เดิมที่เ�
 
 หน้า Launcher มี **ลองรุ่นล่าสุดอีกครั้ง** และ **เลือกเวอร์ชันก่อนหน้า** เปิด auto-open ได้ และกด Option ค้างขณะเปิด Launcher เพื่อกลับมาหน้าตั้งค่า
 
-ถ้า `.pkg` รุ่นเก่าติดตั้งแอปโดยตรงไว้ใน Applications ให้ติดตั้ง 0.4.0 ครั้งเดียวเพื่อเปลี่ยนเป็น Launcher จากนั้นอัปเดตผ่าน path ได้ รุ่นที่รันจาก workspace อยู่แล้วใช้ Launcher ใน `app/mac/dist/` ต่อได้เลย
+ถ้า `.pkg` รุ่นเก่าติดตั้งแอปโดยตรงไว้ใน Applications ให้ติดตั้ง 0.4.0 ครั้งเดียวเพื่อเปลี่ยนเป็น Launcher จากนั้นอัปเดตผ่าน path ได้ รุ่นที่รันจาก workspace อยู่แล้วใช้ Launcher ใน `app/mac/` ต่อได้เลย
 
 ## Static Hosting และเส้นทางตรง
 
@@ -219,9 +221,9 @@ Rollback รุ่นนี้ใช้ config schema เดิมที่เ�
 ## Build และ verification
 
 ```sh
-./app/mac/scripts/test-all.sh /absolute/path/to/a/signed/MiniServe.app
-./app/mac/scripts/build-mac.sh
-./app/mac/scripts/deploy.sh
+./app/mac/source/scripts/test-all.sh /absolute/path/to/a/signed/MiniServe.app
+./app/mac/source/scripts/build-mac.sh
+./app/mac/source/scripts/deploy.sh
 ```
 
 Build ต้องใช้ macOS + Xcode Command Line Tools, Node.js สำหรับทดสอบ frontend logic และ Python 3 สำหรับสคริปต์ build เท่านั้น ผู้ติดตั้งแอปไม่ต้องติดตั้ง development tools ทุก build ต้องผ่าน tests ก่อน publish pointer และ installer เก็บไว้เฉพาะรุ่นล่าสุด `MiniServe-Latest.pkg/.zip`
@@ -229,7 +231,7 @@ Build ต้องใช้ macOS + Xcode Command Line Tools, Node.js สำห�
 สำหรับตรวจ network smoke test บนเครื่องที่เปิด listener ได้:
 
 ```sh
-MINISERVE_NETWORK_TESTS=1 ./app/mac/scripts/test-all.sh /absolute/path/to/a/signed/MiniServe.app
+MINISERVE_NETWORK_TESTS=1 ./app/mac/source/scripts/test-all.sh /absolute/path/to/a/signed/MiniServe.app
 ```
 
 ค่าเริ่มต้นเซ็น ad hoc สำหรับใช้ภายใน ยังไม่ใช่ Developer ID/notarized release หากมี credentials สามารถตั้ง `MINISERVE_SIGNING_IDENTITY`, `MINISERVE_INSTALLER_IDENTITY`, `MINISERVE_NOTARY_PROFILE` เพื่อใช้ pipeline signing/notarization ได้ แต่ยังไม่ได้ดำเนินการในเซสชันนี้

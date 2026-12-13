@@ -9,6 +9,6 @@ Launcher ที่ติดตั้งจาก `app/` จะมาอ่าน
 - `current.json` — pointer ไปรุ่นล่าสุด เปลี่ยนเฉพาะหลัง build ผ่านทดสอบครบ
 - `releases/` — ทุกรุ่นแยกโฟลเดอร์ ไม่เขียนทับรุ่นที่กำลังรัน
 
-สร้างโดย `./app/mac/scripts/build-mac.sh` ตอนนี้มีเฉพาะ release ของ Mac
+สร้างโดย `./app/mac/source/scripts/build-mac.sh` ตอนนี้มีเฉพาะ release ของ Mac
 อัปเดตเครื่องที่ติดตั้งจาก `.pkg`: ใน Launcher กด **เลือก Path เอง** แล้วเลือกโฟลเดอร์นี้ (ยังไม่ดาวน์โหลดจากอินเทอร์เน็ตเอง)
 ไฟล์ release ในโฟลเดอร์นี้ไม่ถูก commit (ดู `.gitignore`)
