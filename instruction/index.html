@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คู่มือการใช้งาน MiniServe</title>
+<style>
+:root{--green:#17634d;--green-dark:#0b3a2d;--mint:#b5e1c4;--mint-soft:#e9f5ee;--ink:#192d2b;--muted:#5f716b;--line:#dfe7e2;--bg:#f5f7f5;--warn:#fff6e0;--warn-line:#f0d58a;
+  font-family:-apple-system,BlinkMacSystemFont,"Noto Sans Thai",Tahoma,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.7}
+*{box-sizing:border-box}body{margin:0}a{color:var(--green)}
+a:focus-visible{outline:3px solid #63bca1;outline-offset:3px}
+.layout{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow:auto;background:linear-gradient(180deg,var(--green),var(--green-dark));color:#fff;padding:28px 22px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:20px;margin-bottom:6px}
+.brand b{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--mint);color:#153c30}
+aside p{color:var(--mint);font-size:13px;margin:0 0 22px}
+aside nav a{display:block;color:#fff;text-decoration:none;padding:7px 10px;border-radius:8px;font-size:15px;opacity:.9}
+aside nav a:hover{background:rgba(255,255,255,.12);opacity:1}
+aside nav span{display:inline-block;width:24px;color:var(--mint);font-weight:700;font-size:13px}
+main{padding:44px clamp(20px,5vw,72px) 80px;max-width:980px}
+.hero{background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px 32px;margin-bottom:34px}
+.eyebrow{font-size:12px;letter-spacing:2px;color:var(--green);font-weight:700}
+h1{font-size:clamp(30px,4vw,42px);line-height:1.25;margin:8px 0 10px}
+h2{font-size:26px;margin:0 0 6px;display:flex;align-items:center;gap:12px}
+h2 .num{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--mint);color:#153c30;font-size:16px;flex:none}
+h3{font-size:18px;margin:22px 0 6px}
+section{padding:34px 0;border-top:1px solid var(--line)}
+section>p.lead{color:var(--muted);margin:0 0 14px}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:14px 0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 16px 12px 58px;background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+ol.steps>li::before{content:counter(s);position:absolute;left:16px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;background:var(--mint-soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+kbd{background:#fff;box-shadow:0 1px 0 var(--line)}
+pre{background:#0f2a23;color:#d8efe3;border-radius:12px;padding:16px 18px;overflow:auto;font-size:14px;line-height:1.55}
+pre code{background:none;border:0;padding:0;color:inherit}
+.ui{font-weight:650;background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.note,.warn{border-radius:12px;padding:12px 16px;margin:14px 0;font-size:15px}
+.note{background:var(--mint-soft);border:1px solid #c9e6d5}
+.warn{background:var(--warn);border:1px solid var(--warn-line)}
+.note b,.warn b{display:block;margin-bottom:2px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h4{margin:0 0 4px;font-size:17px}.card code{font-size:13px}.card p{margin:6px 0 0;color:var(--muted);font-size:14px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px;margin:12px 0}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--mint-soft);font-weight:700}
+tr:last-child td{border-bottom:0}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+summary{font-weight:650;cursor:pointer}details p,details ol{margin:8px 0 0}
+footer{color:var(--muted);font-size:13px;margin-top:40px}
+@media (max-width:860px){.layout{grid-template-columns:1fr}aside{position:static;height:auto}}
+@media print{aside{display:none}.layout{display:block}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <div class="brand"><b>m</b> MiniServe</div>
+  <p>คู่มือการใช้งาน · macOS</p>
+  <nav>
+    <a href="#overview"><span>1</span>ภาพรวม</a>
+    <a href="#install"><span>2</span>ติดตั้งแอป</a>
+    <a href="#open"><span>3</span>เปิดใช้งาน</a>
+    <a href="#hosting"><span>4</span>เปิดเว็บไซต์</a>
+    <a href="#share"><span>5</span>แชร์ให้คนอื่นเข้า</a>
+    <a href="#portal"><span>6</span>Customer Portal</a>
+    <a href="#landing"><span>7</span>หน้า Landing page</a>
+    <a href="#update"><span>8</span>อัปเดตรุ่นใหม่</a>
+    <a href="#backup"><span>9</span>สำรองข้อมูล</a>
+    <a href="#faq"><span>10</span>ปัญหาที่พบบ่อย</a>
+  </nav>
+</aside>
+
+<main>
+<div class="hero">
+  <span class="eyebrow">USER GUIDE · MINISERVE 0.8</span>
+  <h1>คู่มือการใช้งาน MiniServe</h1>
+  <p>เปิดเว็บไซต์จาก Mac ของคุณเอง แชร์ลิงก์ให้คนอื่นเข้า และเปิดบริการฝากเว็บให้ลูกค้าสมัครแพ็กเกจ ติดตั้งครั้งเดียว อัปเดตรุ่นใหม่ได้โดยไม่ต้องติดตั้งซ้ำ</p>
+  <div class="note"><b>รองรับ</b>Mac ชิป Apple Silicon, macOS 13 ขึ้นไป · เว็บแบบ static: HTML, CSS, JavaScript และ React/Vue ที่ build แล้ว (ยังไม่รองรับ PHP, Node/Python backend หรือฐานข้อมูล)</div>
+</div>
+
+<section id="overview">
+  <h2><span class="num">1</span>ภาพรวม</h2>
+  <p class="lead">โปรเจกต์แบ่งเป็น 4 โฟลเดอร์ แต่ละโฟลเดอร์มีหน้าที่ชัดเจน</p>
+  <div class="cards">
+    <div class="card"><h4>📦 app</h4><code>app/mac/MiniServe-Latest.pkg</code><p>ตัวติดตั้ง ใช้ครั้งเดียวต่อเครื่อง แยกตามระบบ (ตอนนี้มีเฉพาะ Mac)</p></div>
+    <div class="card"><h4>🔄 patch</h4><code>patch/current.json</code><p>รุ่นล่าสุดของแอป แอปมาอ่านที่นี่ทุกครั้งที่เปิด</p></div>
+    <div class="card"><h4>🌐 landing</h4><code>landing/index.html</code><p>หน้าเว็บธุรกิจ แนะนำบริการและพาคนไปสมัคร</p></div>
+    <div class="card"><h4>📖 instruction</h4><code>instruction/index.html</code><p>คู่มือนี้</p></div>
+  </div>
+  <h3>ติดตั้งครั้งเดียว อัปเดตจาก patch</h3>
+  <p>สิ่งที่ติดตั้งใน <code>/Applications</code> คือ <b>Launcher</b> เมื่อเปิด มันจะอ่าน <code>patch/current.json</code> แล้วเปิด MiniServe รุ่นล่าสุดให้ หน้าจอข้างในแอปจึงเปลี่ยนตามรุ่นใหม่ได้เลยโดยไม่ต้องติดตั้งซ้ำ ถ้ารุ่นใหม่เปิดไม่สำเร็จ Launcher จะกลับไปใช้รุ่นที่เคยใช้ได้</p>
+</section>
+
+<section id="install">
+  <h2><span class="num">2</span>ติดตั้งแอป</h2>
+  <ol class="steps">
+    <li>เปิดโฟลเดอร์ <code>miniserver/app/mac/</code> แล้วดับเบิลคลิก <code>MiniServe-Latest.pkg</code></li>
+    <li>ทำตามขั้นตอนของตัวติดตั้ง ใส่รหัสผ่านเครื่องเมื่อถูกถาม</li>
+    <li>ติดตั้งเสร็จจะได้ <b>MiniServe</b> ใน Applications และ Launchpad</li>
+  </ol>
+  <div class="warn"><b>ถ้าขึ้นว่า "ไม่สามารถเปิดได้เพราะไม่รู้จักผู้พัฒนา"</b>ตัวติดตั้งยังไม่ได้เซ็นด้วย Apple Developer ID ให้คลิกขวาที่ไฟล์ → <span class="ui">Open</span> หรือไปที่ <span class="ui">System Settings → Privacy &amp; Security → Open Anyway</span></div>
+  <div class="note"><b>ยังไม่มีไฟล์ .pkg?</b>สร้างได้ด้วยคำสั่ง <code>./app/mac/source/scripts/build-mac.sh</code> (ดูข้อ 8)</div>
+</section>
+
+<section id="open">
+  <h2><span class="num">3</span>เปิดใช้งาน</h2>
+  <p class="lead">กดไอคอน MiniServe ครั้งเดียว แอปจะเปิด MiniServe รุ่นล่าสุดให้อัตโนมัติ</p>
+  <ul>
+    <li>จะเห็นหน้า Launcher แวบหนึ่ง แล้วหน้าต่าง MiniServe จะขึ้นมาแทน เป็นเรื่องปกติ</li>
+    <li>ต้องการเข้าหน้าตั้งค่า Launcher (เลือกรุ่น เลือก path ย้อนรุ่น): กด <kbd>Option</kbd> ค้างไว้ตอนเปิดแอป แล้วดูที่ <span class="ui">ตั้งค่าขั้นสูง</span></li>
+    <li>ปิดหน้าต่าง MiniServe แล้วเว็บยังทำงานต่อ ถ้า <b>Quit</b> แอป เว็บทุกเว็บจะหยุด</li>
+  </ul>
+</section>
+
+<section id="hosting">
+  <h2><span class="num">4</span>เปิดเว็บไซต์ (Hosting)</h2>
+  <ol class="steps">
+    <li>กด <span class="ui">Start Server</span> ที่แถบด้านบน</li>
+    <li>ไปที่ <span class="ui">Hosting</span> เพิ่มเว็บ แล้วเลือกโฟลเดอร์ที่มี <code>index.html</code> เช่น <code>dist</code> หรือ <code>build</code></li>
+    <li>เลือกเว็บหลัก สำหรับคนที่เข้าผ่าน IP ของเครื่อง</li>
+    <li>เปิดดูบน Mac ที่ <code>http://127.0.0.1:8088</code> หรือจากเครื่องอื่นในวง LAN เดียวกันที่ <code>http://IP-ของ-Mac:8088</code></li>
+  </ol>
+  <div class="warn"><b>เลือกเฉพาะโฟลเดอร์ที่ตั้งใจเปิดให้คนอื่นเห็น</b>อย่าเลือกทั้ง repository หรือโฟลเดอร์ Home ระบบไม่แสดงรายการไฟล์และไม่ให้เข้าถึงไฟล์ที่ขึ้นต้นด้วยจุด แต่ไฟล์อื่นในโฟลเดอร์จะเปิดดูได้</div>
+</section>
+
+<section id="share">
+  <h2><span class="num">5</span>แชร์ให้คนอื่นเข้าจากอินเทอร์เน็ต</h2>
+  <p class="lead">ไปที่ <span class="ui">Network &amp; Domains → Public URL</span> มี 2 แบบ</p>
+  <table>
+    <tr><th>แบบ</th><th>เหมาะกับ</th><th>วิธีใช้</th></tr>
+    <tr><td><b>ลิงก์ชั่วคราว</b><br>(Quick Tunnel)</td><td>ทดลอง แชร์ชั่วคราว ใช้ฮอตสปอตได้ ไม่ต้องมีโดเมน</td><td>เลือกเว็บ → กด <span class="ui">เปิดแชร์และสร้าง URL</span> จะได้ลิงก์ <code>https://….trycloudflare.com</code> ลิงก์เปลี่ยนทุกครั้งที่สร้างใหม่</td></tr>
+    <tr><td><b>โดเมนถาวร</b><br>(Named Tunnel)</td><td>ใช้งานจริงกับโดเมนของคุณ</td><td>สร้าง Tunnel ในบัญชี Cloudflare ของคุณ ตั้ง hostname ให้ชี้มาที่ Mac แล้วใส่ token ในแอป (token เก็บใน Keychain)</td></tr>
+  </table>
+  <p>รอจนสถานะขึ้น <b>ตรวจยืนยัน URL แล้ว</b> ก่อนคัดลอกลิงก์ไปแชร์ ครั้งแรกแอปจะดาวน์โหลดโปรแกรม cloudflared ประมาณ 20 MB และตรวจความถูกต้องให้เอง</p>
+</section>
+
+<section id="portal">
+  <h2><span class="num">6</span>Customer Portal (ให้ลูกค้าสมัครแพ็กเกจ)</h2>
+  <p class="lead">ระบบสมาชิกสำหรับลูกค้าฝากเว็บ ชำระเงินด้วยการโอนผ่านธนาคาร ผู้ดูแลตรวจยอดแล้วอนุมัติเอง</p>
+  <h3>ตั้งค่าครั้งแรก (เจ้าของระบบ)</h3>
+  <ol class="steps">
+    <li>ในแอป ไปที่ <span class="ui">Customer Portal</span> → <span class="ui">เริ่ม Customer Portal</span> รอข้อความตรวจยืนยัน URL</li>
+    <li>กรอก <b>บัญชีรับโอนเงิน</b>: ธนาคาร ชื่อบัญชี เลขบัญชี แล้วบันทึก</li>
+    <li>สร้างบัญชีผู้ดูแล (admin) จากในแอป ใช้รหัสผ่านอย่างน้อย 12 ตัว และเก็บรหัสกู้คืนไว้</li>
+    <li>เปิดเว็บ Portal ที่ <code>http://127.0.0.1:18090</code></li>
+  </ol>
+  <div class="note"><b>ระบบจะยังไม่รับคำสั่งซื้อ</b>จนกว่าจะตั้งบัญชีรับโอนและมี admin อย่างน้อย 1 คน</div>
+  <h3>ฝั่งลูกค้า</h3>
+  <ol class="steps">
+    <li>สมัครสมาชิก แล้วเลือกแพ็กเกจ: <b>Starter</b> 99 บาท (1 เว็บ, 500 MB) หรือ <b>Pro</b> 299 บาท (5 เว็บ, 2 GB, ใช้โดเมนตัวเองได้) อายุ 30 วัน</li>
+    <li>โอนเงินตามบัญชีที่แสดง แล้วกรอกยอด วันเวลา และเลขอ้างอิง กด <span class="ui">ส่งแจ้งโอน รอตรวจยอด</span></li>
+    <li>หลัง admin อนุมัติ จะอัปโหลดไฟล์ ZIP ของเว็บและเปิดเว็บไซต์ได้</li>
+  </ol>
+  <h3>ฝั่งผู้ดูแล</h3>
+  <ol class="steps">
+    <li>ล็อกอิน Portal ด้วยบัญชี admin → <span class="ui">ผู้ดูแลระบบ → รายการโอนรอตรวจ</span></li>
+    <li>เปิดแอปธนาคารของคุณตรวจว่าเงินเข้าจริง</li>
+    <li>กรอกยอดรับจริงและเลขอ้างอิง ติ๊กยืนยัน แล้วกด <span class="ui">อนุมัติและ Activate</span> หรือไม่อนุมัติพร้อมเหตุผล</li>
+  </ol>
+  <div class="warn"><b>ระบบไม่ได้เชื่อมกับธนาคาร</b>ต้องตรวจยอดเงินเข้าด้วยตัวเองทุกครั้ง ยังไม่มีการแนบสลิป การส่งอีเมลแจ้งผล หรือการตัดเงินอัตโนมัติ</div>
+</section>
+
+<section id="landing">
+  <h2><span class="num">7</span>หน้า Landing page</h2>
+  <p class="lead">หน้าเว็บแนะนำบริการในโฟลเดอร์ <code>landing/</code> ปุ่ม "สมัครใช้งาน" พาลูกค้าไปหน้าสมัครของ Customer Portal</p>
+  <ol class="steps">
+    <li>เปิด <code>landing/config.js</code> แล้วแก้ <code>MINISERVE_PORTAL_URL</code> เป็น URL สาธารณะของ Portal (เช่นโดเมนที่ตั้งผ่าน Cloudflare)</li>
+    <li>ใน MiniServe → <span class="ui">Hosting</span> เพิ่มเว็บ เลือกโฟลเดอร์ <code>landing/</code></li>
+    <li>แชร์หน้านี้ด้วย Public URL ตามข้อ 5</li>
+  </ol>
+  <div class="note"><b>ราคาในหน้า Landing เขียนไว้ตรงๆ</b>ถ้าเปลี่ยนราคาแพ็กเกจในระบบ ต้องแก้ <code>landing/index.html</code> ให้ตรงกันด้วย</div>
+</section>
+
+<section id="update">
+  <h2><span class="num">8</span>อัปเดตรุ่นใหม่</h2>
+  <p class="lead">ไม่ต้องติดตั้ง .pkg ซ้ำ แค่สร้างรุ่นใหม่ลงใน <code>patch/</code></p>
+  <ol class="steps">
+    <li>สร้างรุ่นใหม่ (ระบบจะทดสอบทั้งหมดก่อน ถ้าไม่ผ่านจะไม่เปลี่ยนรุ่น)
+      <pre><code>./app/mac/source/scripts/build-mac.sh</code></pre></li>
+    <li><b>Quit</b> MiniServe ตัวที่เปิดอยู่</li>
+    <li>เปิด MiniServe ใหม่ แอปจะเปิดรุ่นล่าสุดจาก <code>patch/</code> ให้เอง</li>
+  </ol>
+  <div class="note"><b>เมื่อไรต้องติดตั้งใหม่</b>เฉพาะตอนที่ตัว Launcher เปลี่ยน (นาน ๆ ครั้ง) ซึ่งจะแจ้งไว้ในบันทึกการเปลี่ยนแปลง ข้อมูลเว็บและการตั้งค่าใน <code>~/Library/Application Support/MiniServe/</code> ไม่ถูกลบเมื่ออัปเดตหรือติดตั้งใหม่</div>
+  <div class="warn"><b>ยังไม่ได้ดาวน์โหลดอัปเดตจากอินเทอร์เน็ต</b>แอปอ่าน <code>patch/</code> จากโฟลเดอร์ในเครื่อง ถ้าเป็นเครื่องอื่น ให้คัดลอกโฟลเดอร์ <code>patch/</code> ไปไว้ แล้วกด <kbd>Option</kbd> ตอนเปิด → <span class="ui">ตั้งค่าขั้นสูง → เลือก…</span> แล้วชี้ไปที่โฟลเดอร์นั้น</div>
+</section>
+
+<section id="backup">
+  <h2><span class="num">9</span>สำรองข้อมูล</h2>
+  <ul>
+    <li>ไปที่ <span class="ui">Backups</span> เพื่อสำรอง config, โดเมน และไฟล์ทุกเว็บ ตั้งให้สำรองรายวันได้</li>
+    <li>การกู้คืนจะสำรองข้อมูลปัจจุบันก่อน และกู้ไฟล์ไปโฟลเดอร์ใหม่ ไม่เขียนทับของเดิม ตรวจค่าแล้วค่อยกด <span class="ui">Start Server</span></li>
+    <li>Backup อยู่บน Mac เครื่องเดียวกัน ควรคัดลอกไปเก็บที่ดิสก์อื่นด้วย</li>
+    <li>Customer Portal มีปุ่มสำรองแยกของตัวเอง ข้อมูลมีบัญชีลูกค้าและบัญชีธนาคาร ควรเก็บเป็นความลับ</li>
+  </ul>
+</section>
+
+<section id="faq">
+  <h2><span class="num">10</span>ปัญหาที่พบบ่อย</h2>
+  <details><summary>กดเปิดแล้วเด้งไปอีกแอป</summary><p>ปกติ แอปใน Applications คือ Launcher มันจะเปิด MiniServe ตัวจริงจาก patch แล้วปิดตัวเองเมื่อ MiniServe เริ่มทำงานสำเร็จ</p></details>
+  <details><summary>ไอคอนใน Dock ยังเป็นรูปเดิมหลังติดตั้งใหม่</summary><p>macOS จำรูปไอคอนเก่าไว้ รอสักครู่หรือ logout แล้ว login ใหม่</p></details>
+  <details><summary>อัปเดตแล้วรุ่นใหม่เปิดไม่ขึ้น</summary><p>Launcher จะกลับไปใช้รุ่นที่เคยใช้ได้ให้อัตโนมัติ กด <kbd>Option</kbd> ตอนเปิด → <span class="ui">ตั้งค่าขั้นสูง</span> เพื่อ <span class="ui">ลองรุ่นล่าสุดอีกครั้ง</span> หรือ <span class="ui">ใช้เวอร์ชันก่อนหน้า</span></p></details>
+  <details><summary>เปิด Portal แล้วพอร์ตชน</summary><p>Portal ใช้พอร์ต 18090 และ 18091 เปลี่ยนได้ในหน้า Customer Portal แอปจะไม่เปิดลิงก์และไม่หยุดโปรแกรมอื่นที่ใช้พอร์ตนั้นอยู่</p></details>
+  <details><summary>ปิด Mac หรือ Mac หลับแล้วเว็บล่ม</summary><p>เว็บทำงานเฉพาะตอน Mac เปิดและล็อกอินอยู่ ใช้เมนู <span class="ui">การตั้งค่า Mac → ตั้งค่าเครื่องไม่ให้หลับ…</span> และ <span class="ui">เริ่มเมื่อเข้าสู่ระบบ</span></p></details>
+  <details><summary>build ไม่ผ่าน ขึ้น "redefinition of module 'SwiftBridging'"</summary><p>เกิดจากไฟล์เก่าของ Command Line Tools สคริปต์ build แก้ให้อัตโนมัติแล้ว ถ้าต้องการแก้ถาวร: <code>sudo rm /Library/Developer/CommandLineTools/usr/include/swift/module.modulemap</code></p></details>
+  <details><summary>ดู log ได้ที่ไหน</summary><p>เปิดโฟลเดอร์ <code>~/Library/Application Support/MiniServe/native-v2/logs/</code> ใน Finder (กด <kbd>⌘</kbd><kbd>⇧</kbd><kbd>G</kbd> แล้ววาง path) หรือดูในหน้า <span class="ui">Access logs</span> ของแอป</p></details>
+</section>
+
+<footer>MiniServe · คู่มือนี้อยู่ที่ <code>instruction/index.html</code> เปิดด้วยเบราว์เซอร์ได้โดยตรง พิมพ์เป็น PDF ได้ (⌘P)</footer>
+</main>
+</div>
+</body>
+</html>

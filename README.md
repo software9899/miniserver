@@ -1,5 +1,7 @@
 # MiniServe 0.8.0 — Native Hosting for Mac
 
+> 📖 คู่มือการใช้งานแบบอ่านง่าย: เปิด [`instruction/index.html`](instruction/index.html) ด้วยเบราว์เซอร์
+
 แอป macOS สำหรับเปิดเว็บไซต์บน Mac, map หลายโดเมน, แชร์ URL ผ่านฮอตสปอต และอัปเดตจาก path โดยไม่ติดตั้งซ้ำ ไม่ใช้ Docker
 
 รองรับ Apple Silicon และ macOS 13 ขึ้นไป รันเว็บไซต์ **Static HTML/CSS/JavaScript และ React/Vue ที่ build แล้ว** ยังไม่ใช่ runtime สำหรับ PHP, Node backend, Python backend หรือฐานข้อมูล
@@ -20,6 +22,7 @@ miniserver/
     releases/<version-build>/MiniServe.app
   landing/            หน้าเว็บธุรกิจ แนะนำบริการ แพ็กเกจ และปุ่มสมัครใช้งาน
     index.html, style.css, config.js (ตั้ง URL ของ Customer Portal)
+  instruction/        คู่มือการใช้งาน (เปิด instruction/index.html ด้วยเบราว์เซอร์)
 ```
 
 **app = เปลือกนอก ติดตั้งครั้งเดียว** ติดตั้งจาก `app/<ระบบ>/` บนแต่ละเครื่อง (ตอนนี้มีเฉพาะ Mac) สิ่งที่ติดตั้งคือ **Launcher** ซึ่งแทบไม่ต้องเปลี่ยน หน้าที่ของมันคือหารุ่นล่าสุดแล้วเปิดให้
