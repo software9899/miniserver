@@ -8,8 +8,6 @@ __pycache__/
 *.pyc
 .DS_Store
 
-# build output: keep only the folder READMEs
-/app/*
-!/app/README.md
+# patch/: release output, keep only its README (app/dist and app/build are covered above)
 /patch/*
 !/patch/README.md

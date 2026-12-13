@@ -3,8 +3,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 VERSION="$(tr -d '\n' < VERSION)"
 RELEASE_ID="$VERSION-$(date +%Y%m%d-%H%M%S)-$$"
-# app/ = ติดตั้งครั้งแรก (Launcher, pkg, zip); patch/ = release ที่อัปเดตเรื่อยๆ
-APP="patch/releases/$RELEASE_ID/MiniServe.app"
+# app/dist = ติดตั้งครั้งแรก (Launcher, pkg, zip); ../patch = release ที่อัปเดตเรื่อยๆ
+APP="../patch/releases/$RELEASE_ID/MiniServe.app"
 STAGE="build/artifacts-$RELEASE_ID"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" build/swift-cache "$STAGE"
 sed -e "s/__VERSION__/$VERSION/g" -e "s/__BUILD_ID__/$RELEASE_ID/g" macos/Info.plist > "$APP/Contents/Info.plist"
@@ -22,10 +22,10 @@ else
 fi
 codesign --verify --deep --strict "$APP"
 # The active release pointer is unchanged until every required check and package succeeds.
-./scripts/test-all.sh "$PWD/$APP"
+./scripts/test-all.sh "$(cd "$(dirname "$APP")" && pwd)/MiniServe.app"
 ./scripts/build-launcher.sh
 mkdir -p "$STAGE/package/MiniServe.app"
-cp -R "app/MiniServe Launcher.app/." "$STAGE/package/MiniServe.app/"
+cp -R "dist/MiniServe Launcher.app/." "$STAGE/package/MiniServe.app/"
 BOOTSTRAP="$STAGE/package/MiniServe.app/Contents/Resources/Bootstrap"
 mkdir -p "$BOOTSTRAP/releases/$RELEASE_ID"
 cp -R "$APP" "$BOOTSTRAP/releases/$RELEASE_ID/"
@@ -53,4 +53,4 @@ if [[ -n "${MINISERVE_NOTARY_PROFILE:-}" ]]; then
 fi
 ditto -c -k --sequesterRsrc --keepParent "$STAGE/package/MiniServe.app" "$STAGE/MiniServe-Latest.zip"
 python3 scripts/finish-release.py "$STAGE" "$APP"
-printf 'Built MiniServe %s (%s).\n  app:   app/   (MiniServe-Latest.pkg/.zip, Launcher)\n  patch: patch/ (current.json + releases/)\n' "$VERSION" "$RELEASE_ID"
+printf 'Built MiniServe %s (%s).\n  app:   app/dist/ (MiniServe-Latest.pkg/.zip, Launcher)\n  patch: patch/    (current.json + releases/)\n' "$VERSION" "$RELEASE_ID"
