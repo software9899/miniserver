@@ -35,7 +35,7 @@ import Foundation
         try fm.removeItem(at:executable)
         try check("incomplete release rejected") { rejects { _ = try ReleasePath.resolve(root,verifySignature:false) } }
         let layout = root.appendingPathComponent("layout")
-        let installDir = layout.appendingPathComponent("install"), patchDir = layout.appendingPathComponent("patch")
+        let installDir = layout.appendingPathComponent("app"), patchDir = layout.appendingPathComponent("patch")
         let launcher = installDir.appendingPathComponent("MiniServe Launcher.app")
         try fm.createDirectory(at:launcher,withIntermediateDirectories:true)
         try check("launcher without patch folder finds nothing") { LauncherBootstrap.workspaceReleaseRoot(launcherBundle:launcher) == nil }

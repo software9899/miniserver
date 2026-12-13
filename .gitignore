@@ -7,3 +7,9 @@ build/
 __pycache__/
 *.pyc
 .DS_Store
+
+# build output: keep only the folder READMEs
+/app/*
+!/app/README.md
+/patch/*
+!/patch/README.md

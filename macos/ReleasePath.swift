@@ -46,7 +46,7 @@ enum ReleasePath {
 
 
 enum LauncherBootstrap {
-    /// Release root next to the Launcher: `<install>/../patch` (dist/install + dist/patch layout),
+    /// Release root next to the Launcher: `<app>/../patch` (repo app/ + patch/ layout),
     /// or the Launcher's own folder for the older flat layout. Nil when neither has current.json.
     static func workspaceReleaseRoot(launcherBundle:URL) -> URL? {
         let fm = FileManager.default

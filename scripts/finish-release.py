@@ -10,9 +10,8 @@ import sys
 
 stage, app = (Path(p).resolve() for p in sys.argv[1:3])
 root = Path(__file__).resolve().parents[1]
-dist = root / 'dist'
-install = dist / 'install'   # installed once: pkg/zip + Launcher
-patch = dist / 'patch'       # updated every build: current.json + releases/
+install = root / 'app'       # installed once: pkg/zip + Launcher
+patch = root / 'patch'       # updated every build: current.json + releases/
 install.mkdir(parents=True, exist_ok=True)
 patch.mkdir(parents=True, exist_ok=True)
 with (app/'Contents/Info.plist').open('rb') as f:
@@ -32,5 +31,5 @@ for name in ('MiniServe-Latest.pkg','MiniServe-Latest.zip'):
 subprocess.run([sys.executable,str(root/'scripts/publish-release.py'),str(patch),str(app)],check=True)
 # Only generated legacy installer archives are removed. Running release folders are retained.
 for pattern in ('MiniServe-*-arm64.pkg','MiniServe-*-arm64.zip'):
-    for artifact in (*dist.glob(pattern),*install.glob(pattern)):
+    for artifact in install.glob(pattern):
         artifact.unlink()

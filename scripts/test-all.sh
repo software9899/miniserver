@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 xcrun swiftc macos/ReleasePath.swift macos/NativeServer.swift macos/Maintenance.swift tests/native/ReleaseTests.swift \
   -parse-as-library -swift-version 5 -module-cache-path "$PWD/build/swift-cache" \
   -framework Security -framework Network -o build/release-tests
-./build/release-tests "${1:-$PWD/dist/patch}"
+./build/release-tests "${1:-$PWD/patch}"
 xcrun swiftc macos/NativeServer.swift macos/Tunnel.swift macos/Maintenance.swift tests/native/LifecycleTests.swift \
   -parse-as-library -swift-version 5 -module-cache-path "$PWD/build/swift-cache" \
   -framework Security -framework Network -o build/lifecycle-tests
