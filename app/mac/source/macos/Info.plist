@@ -5,6 +5,7 @@
 <key>CFBundleDisplayName</key><string>MiniServe</string>
 <key>CFBundleIdentifier</key><string>local.miniserve.app</string>
 <key>CFBundleExecutable</key><string>MiniServe</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
 <key>MiniServeBuildID</key><string>__BUILD_ID__</string>
 <key>MiniServeManagedLaunch</key><true/>
 <key>CFBundlePackageType</key><string>APPL</string>

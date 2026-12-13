@@ -8,7 +8,7 @@ import ServiceManagement
     @Published var release:ResolvedRelease?
     @Published var message = ""
     @Published var opening = false
-    @Published var autoOpen = UserDefaults.standard.bool(forKey:"autoOpenRelease")
+    @Published var autoOpen = UserDefaults.standard.object(forKey:"autoOpenRelease") as? Bool ?? true
     private let preferences = UserDefaults.standard
     private var launchTask:Task<Void,Never>?
     private var receiptURL:URL?
@@ -23,6 +23,9 @@ import ServiceManagement
             if automaticPath {
                 if let workspace = LauncherBootstrap.workspaceReleaseRoot(launcherBundle:Bundle.main.bundleURL) {
                     source = workspace.path
+                } else if let patch = Bundle.main.object(forInfoDictionaryKey:"MiniServePatchPath") as? String, FileManager.default.fileExists(atPath:(patch as NSString).appendingPathComponent("current.json")) {
+                    // patch/ folder recorded at build time: installed Launcher follows new builds on this Mac
+                    source = patch
                 } else {
                     let destination = storage.appendingPathComponent("updates")
                     if !FileManager.default.fileExists(atPath:destination.appendingPathComponent("current.json").path), let resources = Bundle.main.resourceURL {
@@ -116,32 +119,91 @@ import ServiceManagement
         } catch { opening = false; message = error.localizedDescription }
     }
 }
+private let brandGreen = Color(red:0.09,green:0.39,blue:0.30)
+private let brandDark = Color(red:0.04,green:0.20,blue:0.16)
+private let brandMint = Color(red:0.71,green:0.88,blue:0.77)
+
+struct LauncherView:View {
+    @ObservedObject var model:LauncherModel
+    @State private var showAdvanced = false
+    var body:some View {
+        VStack(spacing:0) {
+            header
+            VStack(alignment:.leading,spacing:18) {
+                statusCard
+                Button { model.openRelease() } label: {
+                    HStack { if model.opening { ProgressView().controlSize(.small).tint(.white) }; Text(model.opening ? "กำลังเปิด MiniServe…" : "เปิด MiniServe").font(.headline) }
+                        .frame(maxWidth:.infinity).padding(.vertical,6)
+                }
+                .buttonStyle(.borderedProminent).controlSize(.large).tint(brandGreen)
+                .disabled(model.opening || model.release == nil).keyboardShortcut(.defaultAction)
+                Toggle("เปิด MiniServe ให้อัตโนมัติทุกครั้งที่เปิดแอปนี้",isOn:$model.autoOpen)
+                    .onChange(of:model.autoOpen) { UserDefaults.standard.set($0,forKey:"autoOpenRelease") }
+                DisclosureGroup("ตั้งค่าขั้นสูง",isExpanded:$showAdvanced) { advanced.padding(.top,10) }
+                Spacer(minLength:0)
+                Text("กด Option ค้างไว้ตอนเปิดแอป เพื่อกลับมาหน้านี้โดยไม่เปิดอัตโนมัติ").font(.caption).foregroundStyle(.secondary)
+            }.padding(24)
+        }
+        .frame(minWidth:520,minHeight:showAdvanced ? 640 : 430)
+        .textFieldStyle(.roundedBorder)
+        .onAppear { if model.autoOpen && !NSEvent.modifierFlags.contains(.option) { model.openRelease() } }
+    }
+    private var header:some View {
+        HStack(spacing:16) {
+            Image(nsImage:NSApplication.shared.applicationIconImage).resizable().frame(width:64,height:64)
+            VStack(alignment:.leading,spacing:4) {
+                Text("MiniServe").font(.system(size:26,weight:.bold)).foregroundStyle(.white)
+                Text("ติดตั้งครั้งเดียว อัปเดตอัตโนมัติจาก patch").font(.callout).foregroundStyle(brandMint)
+            }
+            Spacer()
+        }
+        .padding(.horizontal,24).padding(.top,34).padding(.bottom,22)
+        .background(LinearGradient(colors:[brandGreen,brandDark],startPoint:.topLeading,endPoint:.bottomTrailing))
+    }
+    private var statusCard:some View {
+        HStack(alignment:.top,spacing:14) {
+            Image(systemName:model.opening ? "arrow.triangle.2.circlepath" : (model.release != nil ? "checkmark.seal.fill" : "exclamationmark.triangle.fill"))
+                .font(.system(size:26)).foregroundStyle(model.opening ? brandGreen : (model.release != nil ? Color.green : Color.orange))
+            VStack(alignment:.leading,spacing:4) {
+                if let release = model.release {
+                    Text("เวอร์ชัน \(release.version) พร้อมใช้งาน").font(.title3.bold())
+                    Text(release.buildID ?? release.version).font(.system(size:11,design:.monospaced)).foregroundStyle(.secondary).textSelection(.enabled)
+                } else {
+                    Text("ยังไม่พบเวอร์ชันที่เปิดได้").font(.title3.bold())
+                }
+                if !model.message.isEmpty { Text(model.message).font(.callout).foregroundStyle(.secondary).textSelection(.enabled).fixedSize(horizontal:false,vertical:true) }
+            }
+            Spacer(minLength:0)
+        }
+        .padding(16).frame(maxWidth:.infinity,alignment:.leading)
+        .background(RoundedRectangle(cornerRadius:14).fill(Color(nsColor:.controlBackgroundColor)))
+        .overlay(RoundedRectangle(cornerRadius:14).stroke(Color.primary.opacity(0.08)))
+    }
+    private var advanced:some View {
+        VStack(alignment:.leading,spacing:12) {
+            Toggle("ติดตามรุ่นล่าสุดใน patch อัตโนมัติ",isOn:$model.automaticPath).onChange(of:model.automaticPath) { value in
+                UserDefaults.standard.set(value,forKey:"automaticReleasePath"); model.reload()
+            }
+            HStack { TextField("โฟลเดอร์ patch / current.json / MiniServe.app",text:$model.source).disabled(model.automaticPath); Button("เลือก…") { model.choose() } }
+            Text(model.automaticPath ? "อ่าน current.json ในโฟลเดอร์ patch ทุกครั้งที่เปิด (ถ้าไม่พบ ใช้รุ่นที่มากับตัวติดตั้ง)" : "ใช้ path ที่เลือกเอง เปิดตัวเลือกด้านบนเพื่อกลับไปติดตามรุ่นล่าสุด").font(.caption).foregroundStyle(.secondary)
+            if let release = model.release { Text(release.appURL.path).font(.system(size:11,design:.monospaced)).foregroundStyle(.secondary).textSelection(.enabled) }
+            HStack {
+                Button("โหลดใหม่") { model.reload() }
+                Button("ลองรุ่นล่าสุดอีกครั้ง") { model.retryLatest() }
+                Button("ใช้เวอร์ชันก่อนหน้า") { model.selectPrevious() }
+            }.disabled(model.opening)
+            Button("เปิด / ปิด เริ่มเมื่อเข้าสู่ระบบ") { model.loginItem() }
+            Text("ข้อมูลเว็บอยู่ที่ Library/Application Support/MiniServe ไม่เปลี่ยนเมื่ออัปเดต").font(.caption).foregroundStyle(.secondary)
+        }
+    }
+}
+
 @main struct MiniServeLauncher:App {
     @StateObject private var model = LauncherModel()
     var body:some Scene {
-        WindowGroup("MiniServe Launcher") {
-            VStack(alignment:.leading,spacing:20) {
-                Label("MiniServe Launcher",systemImage:"server.rack").font(.largeTitle.bold())
-                Text("เปิดเวอร์ชันใหม่จาก path เดิม ไม่ต้องติดตั้ง .pkg ซ้ำ").foregroundStyle(.secondary)
-                Toggle("เลือก Path รุ่นล่าสุดอัตโนมัติ",isOn:$model.automaticPath).onChange(of:model.automaticPath) { value in
-                    UserDefaults.standard.set(value,forKey:"automaticReleasePath"); model.reload()
-                }
-                HStack { TextField("โฟลเดอร์ release / current.json / MiniServe.app",text:$model.source).disabled(model.automaticPath); Button("เลือก Path เอง") { model.choose() } }
-                Text(model.automaticPath ? "ติดตาม current.json ในโฟลเดอร์ patch ข้าง Launcher หรือในโฟลเดอร์อัปเดตของผู้ใช้ทุกครั้งที่เปิด" : "ใช้ Path ที่เลือกเอง เปิดตัวเลือกด้านบนเพื่อกลับไปติดตามรุ่นล่าสุด").font(.caption).foregroundStyle(.secondary)
-                if let release = model.release {
-                    Text("พร้อมใช้เวอร์ชัน \(release.version)").font(.title2.bold()).foregroundStyle(.green)
-                    Text((release.buildID ?? release.version) + "\n" + release.appURL.path).font(.system(size:12,design:.monospaced)).textSelection(.enabled)
-                }
-                Text(model.message).textSelection(.enabled)
-                HStack { Button("โหลด Path ใหม่") { model.reload() }; Spacer(); Button("เปิด MiniServe") { model.openRelease() }.buttonStyle(.borderedProminent).disabled(model.opening) }
-                HStack { Button("ลองรุ่นล่าสุดอีกครั้ง") { model.retryLatest() }; Button("เลือกเวอร์ชันก่อนหน้า") { model.selectPrevious() } }.disabled(model.opening)
-                Toggle("เปิดเวอร์ชันล่าสุดอัตโนมัติเมื่อเปิด Launcher",isOn:$model.autoOpen).onChange(of:model.autoOpen) { UserDefaults.standard.set($0,forKey:"autoOpenRelease") }
-                Button("เปิด / ปิด เริ่มเมื่อเข้าสู่ระบบ") { model.loginItem() }
-                Divider()
-                Text("ข้อมูลเว็บยังอยู่ที่ Library/Application Support/MiniServe ตามเดิม ตัว Launcher โหลดแอปที่คอมไพล์แล้ว ไม่ใช่ hot reload ระหว่างเซิร์ฟเวอร์ทำงาน").font(.callout).foregroundStyle(.secondary)
-            }.padding(30).frame(minWidth:700,minHeight:350).textFieldStyle(.roundedBorder).onAppear {
-                if model.autoOpen && !NSEvent.modifierFlags.contains(.option) { model.openRelease() }
-            }
-        }.defaultSize(width:760,height:400)
+        WindowGroup("MiniServe") { LauncherView(model:model) }
+            .windowStyle(.hiddenTitleBar)
+            .windowResizability(.contentSize)
+            .defaultSize(width:540,height:430)
     }
 }

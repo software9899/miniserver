@@ -197,7 +197,7 @@ Rollback รุ่นนี้ใช้ config schema เดิมที่เ�
 
 เก็บ access/event logs ลงดิสก์ หมุนที่ประมาณ 2 MB สูงสุด 4 ไฟล์ และแสดง 500 รายการล่าสุดใน UI ไม่บันทึก query strings ของ HTTP requests และ redact รูปแบบ token/password/secret ที่รู้จัก
 
-ปุ่ม **ส่งออกรายงานปัญหา** ส่งออกเวอร์ชัน, สถานะ server/Tunnel, จำนวนเว็บ, สถานะ backup และ log ที่ผ่านการกรอง ไม่รวม config ทั้งชุด, certificate หรือ Keychain ควรตรวจข้อความเองก่อนส่งให้ผู้อื่นเพราะ path/ข้อความ error อาจมีข้อมูลเฉพาะของเครื่อง
+แอปไม่มีปุ่มส่งออกรายงานหรือเปิดโฟลเดอร์ข้อมูล หากต้องการดู log ให้เปิด `~/Library/Application Support/MiniServe/native-v2/logs/` ใน Finder เอง
 
 ## โฟลเดอร์ข้อมูล
 

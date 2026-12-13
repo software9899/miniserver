@@ -16,6 +16,7 @@ xcrun swiftc ${SWIFT_FIX_FLAGS[@]+"${SWIFT_FIX_FLAGS[@]}"} macos/MiniServe.swift
   -o "$APP/Contents/MacOS/MiniServe"
 cp -R portal/web "$APP/Contents/Resources/portal"
 cp projects/welcome/index.html "$APP/Contents/Resources/welcome.html"
+cp macos/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 if [[ -n "${MINISERVE_SIGNING_IDENTITY:-}" ]]; then
   codesign --force --options runtime --timestamp --sign "$MINISERVE_SIGNING_IDENTITY" "$APP"
 else

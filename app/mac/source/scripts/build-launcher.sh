@@ -3,14 +3,17 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 source scripts/swift-env.sh
 LAUNCHER="../MiniServe Launcher.app"
-mkdir -p "$LAUNCHER/Contents/MacOS" build/swift-cache
-python3 - "$LAUNCHER/Contents/Info.plist" <<'PY'
+mkdir -p "$LAUNCHER/Contents/MacOS" "$LAUNCHER/Contents/Resources" build/swift-cache
+cp macos/AppIcon.icns "$LAUNCHER/Contents/Resources/AppIcon.icns"
+PATCH_DIR="$(cd ../../.. && pwd)/patch"
+python3 - "$LAUNCHER/Contents/Info.plist" "$PATCH_DIR" <<'PY'
 import plistlib,sys
 with open(sys.argv[1],'wb') as handle:
     plistlib.dump(dict(CFBundleName='MiniServe Launcher', CFBundleDisplayName='MiniServe Launcher',
         CFBundleIdentifier='local.miniserve.launcher', CFBundleExecutable='MiniServeLauncher',
-        CFBundlePackageType='APPL', CFBundleShortVersionString='1.2.0', CFBundleVersion='3',
-        LSMinimumSystemVersion='13.0', NSHighResolutionCapable=True),handle)
+        CFBundlePackageType='APPL', CFBundleIconFile='AppIcon', CFBundleShortVersionString='1.3.0', CFBundleVersion='4',
+        LSMinimumSystemVersion='13.0', NSHighResolutionCapable=True,
+        MiniServePatchPath=sys.argv[2]),handle)
 PY
 xcrun swiftc ${SWIFT_FIX_FLAGS[@]+"${SWIFT_FIX_FLAGS[@]}"} macos/Launcher.swift macos/ReleasePath.swift macos/NativeServer.swift macos/Maintenance.swift \
   -parse-as-library -swift-version 5 -O -target arm64-apple-macos13.0 \

@@ -118,15 +118,6 @@ import Darwin
             message = "คืนค่า configuration ก่อนหน้าแล้ว กด Start Server เพื่อเริ่ม"
         } catch { message = "กู้ config ไม่สำเร็จ: " + error.localizedDescription }
     }
-    func exportDiagnostics() {
-        let panel = NSSavePanel(); panel.nameFieldStringValue = "MiniServe-diagnostics.txt"
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        do {
-            let summary = "MiniServe \(version)\nmacOS \(ProcessInfo.processInfo.operatingSystemVersionString)\nServer running: \(running)\nHTTP port: \(config.httpPort)\nSites: \(config.sites.count)\nTunnel mode: \(tunnelPreferences.mode.rawValue)\nTunnel verified: \(tunnel.verified)\nBackup failures: \(maintenance.failures)"
-            try diagnostics.export(to:url,summary:summary)
-            message = "ส่งออกรายงานแล้ว ไม่รวม token, config หรือ certificate"
-        } catch { message = error.localizedDescription }
-    }
     func sampleResources() {
         var usage = rusage()
         guard getrusage(RUSAGE_SELF,&usage) == 0 else { return }
@@ -225,7 +216,6 @@ import Darwin
         logs.append(entry); diagnostics.append(entry)
         if logs.count > 500 { logs.removeFirst(logs.count-500) }
     }
-    func openFolder() { NSWorkspace.shared.open(base) }
     func openSite(_ site:HostingSite) {
         let host = config.defaultSiteID == site.id ? "127.0.0.1" : site.domains.first
         guard let host, let url = URL(string:"http://\(host):\(config.httpPort)") else { message = "ตั้งโดเมนหรือเลือกเป็นเว็บหลักก่อน"; return }
@@ -531,7 +521,7 @@ struct HostingDashboard: View {
     var body: some View {
         HStack(spacing:0) {
             VStack(alignment:.leading,spacing:24) {
-                HStack { Image(systemName:"server.rack").font(.largeTitle).foregroundStyle(.mint); VStack(alignment:.leading) { Text("MiniServe").font(.title2.bold()); Text("NATIVE HOSTING").font(.caption).tracking(2) } }.padding(.bottom,25)
+                HStack { Image(nsImage:NSApplication.shared.applicationIconImage).resizable().frame(width:44,height:44); VStack(alignment:.leading) { Text("MiniServe").font(.title2.bold()); Text("NATIVE HOSTING").font(.caption).tracking(2) } }.padding(.bottom,25)
                 sidebar("Hosting",icon:"square.stack.3d.up",id:"hosting")
                 sidebar("Network & Domains",icon:"network",id:"network")
                 sidebar("Customer Portal",icon:"person.2",id:"portal")
@@ -540,14 +530,12 @@ struct HostingDashboard: View {
                 Spacer()
                 Text("v\(model.version) · Apple Silicon").font(.caption).foregroundStyle(.secondary)
                 Text("ปิดหน้าต่างแล้วเว็บยังทำงาน\nQuit แอปจะหยุดทุกเว็บ").font(.callout)
-                Button("โฟลเดอร์ข้อมูล") { model.openFolder() }
-                Button("ส่งออกรายงานปัญหา") { model.exportDiagnostics() }
                 if model.loadFailed { Button("กู้ configuration ก่อนหน้า") { model.recoverConfig() } }
                 Menu("การตั้งค่า Mac") {
                     Button("เปิด / ปิด เริ่มเมื่อเข้าสู่ระบบ") { model.loginItem() }
                     Button("ตั้งค่าเครื่องไม่ให้หลับ…") { model.power() }
                 }
-            }.padding(24).frame(width:245).frame(maxHeight:.infinity).background(Color(red:0.06,green:0.16,blue:0.18)).foregroundStyle(.white)
+            }.padding(24).frame(width:245).frame(maxHeight:.infinity).background(LinearGradient(colors:[Color(red:0.09,green:0.39,blue:0.30),Color(red:0.04,green:0.20,blue:0.16)],startPoint:.top,endPoint:.bottom)).foregroundStyle(.white)
             VStack(spacing:0) {
                 HStack {
                     Circle().fill(model.running ? Color.green : Color.gray).frame(width:8,height:8)
