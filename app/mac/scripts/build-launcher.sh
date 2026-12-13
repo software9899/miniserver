@@ -17,4 +17,4 @@ xcrun swiftc macos/Launcher.swift macos/ReleasePath.swift macos/NativeServer.swi
   -o "$LAUNCHER/Contents/MacOS/MiniServeLauncher"
 codesign --force --deep --sign - "$LAUNCHER"
 codesign --verify --deep --strict "$LAUNCHER"
-printf '%s\n' 'Launcher ready. Open app/dist/MiniServe Launcher.app; it follows patch/current.json.'
+printf '%s\n' 'Launcher ready. Open app/mac/dist/MiniServe Launcher.app; it follows patch/current.json.'

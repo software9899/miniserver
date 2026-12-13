@@ -1,10 +1,12 @@
-# app — ตัวแอป MiniServe (ติดตั้งครั้งเดียว)
+# app — ติดตั้งครั้งเดียว แยกตามระบบปฏิบัติการ
 
-Source ทั้งหมดของแอปอยู่ที่นี่: `macos/`, `portal/`, `scripts/`, `tests/`, `docs/`, `projects/`, `legacy/`, `VERSION`
+| โฟลเดอร์ | สถานะ | ติดตั้งด้วย |
+|---|---|---|
+| `mac/` | ใช้งานได้ (Apple Silicon, macOS 13+) | `mac/dist/MiniServe-Latest.pkg` |
+| `windows/` | ยังไม่มี | - |
+| `linux/` | ยังไม่มี | - |
 
-Build: `./app/scripts/build-mac.sh` (หรือ `./app/scripts/deploy.sh` เพื่อ build แล้วเปิด Launcher)
+สิ่งที่ติดตั้งคือ **Launcher** (เปลือกนอก) ติดตั้งครั้งเดียวต่อเครื่อง Launcher จะอ่าน `patch/current.json` แล้วเปิดรุ่นล่าสุดให้ทุกครั้ง
+เวลาอัปเดตไม่ต้องกลับมาติดตั้งจากโฟลเดอร์นี้ซ้ำ ให้ดูที่ `../patch/`
 
-- `dist/` — ไฟล์ติดตั้งเครื่องใหม่: `MiniServe-Latest.pkg/.zip`, `MiniServe Launcher.app`, `SHA256SUMS.txt`, `release-info.json`
-- release ที่ build ใหม่ทุกครั้งไปอยู่ที่ `../patch/` ไม่ใช่ที่นี่
-
-ติดตั้งครั้งเดียว อัปเดตต่อไปใช้โฟลเดอร์ `patch/` ไม่ต้องติดตั้ง `.pkg` ซ้ำ
+Build Mac: `./app/mac/scripts/build-mac.sh` จะได้ตัวติดตั้งใน `app/mac/dist/` และ release ใหม่ใน `patch/`

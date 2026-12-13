@@ -46,13 +46,16 @@ enum ReleasePath {
 
 
 enum LauncherBootstrap {
-    /// Release root for a Launcher run from the repo: `app/dist/Launcher.app` -> `patch/`,
-    /// a sibling `../patch`, or the Launcher's own folder (older flat layout). Nil when none has current.json.
+    /// Release root for a Launcher run from the repo: the nearest `patch/` with current.json
+    /// in up to three parent folders (`app/mac/dist/Launcher.app` -> `patch/`), else the
+    /// Launcher's own folder (older flat layout). Nil when none has current.json.
     static func workspaceReleaseRoot(launcherBundle:URL) -> URL? {
         let fm = FileManager.default
         let folder = launcherBundle.deletingLastPathComponent()
-        let parent = folder.deletingLastPathComponent()
-        for candidate in [parent.deletingLastPathComponent().appendingPathComponent("patch"),parent.appendingPathComponent("patch"),folder] where fm.fileExists(atPath:candidate.appendingPathComponent("current.json").path) {
+        var candidates:[URL] = []
+        var ancestor = folder
+        for _ in 0..<3 { ancestor = ancestor.deletingLastPathComponent(); candidates.append(ancestor.appendingPathComponent("patch")) }
+        for candidate in candidates + [folder] where fm.fileExists(atPath:candidate.appendingPathComponent("current.json").path) {
             return candidate.standardizedFileURL
         }
         return nil

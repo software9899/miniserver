@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniServe Cloud — พื้นที่เว็บไซต์ของคุณ</title>
+<meta name="description" content="ฝากเว็บไซต์ HTML/CSS/JavaScript และ React/Vue ที่ build แล้ว เริ่มต้น 99 บาท/30 วัน">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>m</b> MiniServe<span>CLOUD</span></div>
+  <nav><a href="#how">วิธีใช้งาน</a><a href="#plans">แพ็กเกจ</a><a href="#faq">คำถาม</a><a class="btn ghost" data-portal="">เข้าสู่ระบบ</a></nav>
+</header>
+
+<main>
+<section class="hero">
+  <span class="eyebrow">STATIC WEBSITE HOSTING</span>
+  <h1>เปิดเว็บไซต์ของคุณ<br>ได้ใน <em>3 ขั้นตอน.</em></h1>
+  <p>อัปโหลดไฟล์ ZIP ของเว็บที่ build แล้ว เลือกแพ็กเกจ แล้วแชร์ลิงก์ให้ลูกค้าเห็นได้ทันทีหลังชำระเงินได้รับการยืนยัน</p>
+  <div class="cta"><a class="btn primary" data-portal="#register">สมัครใช้งาน →</a><a class="btn ghost" href="#plans">ดูแพ็กเกจ</a></div>
+  <small>รองรับ HTML, CSS, JavaScript และ React/Vue ที่ build แล้ว</small>
+</section>
+
+<section id="how" class="steps">
+  <div><strong>01</strong><h3>สมัครสมาชิก</h3><p>ใช้อีเมลและรหัสผ่านอย่างน้อย 12 ตัว เก็บรหัสกู้คืนที่ได้รับไว้ให้ดี</p></div>
+  <div><strong>02</strong><h3>เลือกแพ็กเกจและโอนเงิน</h3><p>โอนผ่านบัญชีธนาคาร แจ้งยอดในระบบ ทีมงานตรวจรายการแล้วเปิดใช้งาน</p></div>
+  <div><strong>03</strong><h3>อัปโหลดและเปิดเว็บ</h3><p>อัปโหลดไฟล์ ZIP ที่มี index.html แล้วรับลิงก์เว็บไซต์ไปแชร์ได้เลย</p></div>
+</section>
+
+<section id="plans" class="plans">
+  <span class="eyebrow">PACKAGES</span>
+  <h2>เลือกแพ็กเกจที่ใช่</h2>
+  <div class="cards">
+    <article>
+      <h3>Starter</h3>
+      <p class="price">99 <span>บาท / 30 วัน</span></p>
+      <ul><li>1 เว็บไซต์</li><li>พื้นที่ 500 MB</li><li>ลิงก์เว็บไซต์พร้อมแชร์</li></ul>
+      <a class="btn ghost wide" data-portal="#register">เริ่มต้นกับ Starter</a>
+    </article>
+    <article class="featured">
+      <span class="tag">แนะนำ</span>
+      <h3>Pro</h3>
+      <p class="price">299 <span>บาท / 30 วัน</span></p>
+      <ul><li>5 เว็บไซต์</li><li>พื้นที่ 2 GB</li><li>ใช้โดเมนของคุณเองได้</li></ul>
+      <a class="btn primary wide" data-portal="#register">เริ่มต้นกับ Pro</a>
+    </article>
+  </div>
+  <p class="note">อัปเกรดคิดส่วนต่างตามวันที่เหลือ ลดแพ็กเกจมีผลรอบถัดไป ยกเลิกแล้วใช้ได้จนครบรอบที่จ่าย ไม่มีการตัดเงินอัตโนมัติ</p>
+</section>
+
+<section id="faq" class="faq">
+  <h2>คำถามที่พบบ่อย</h2>
+  <details><summary>รองรับเว็บแบบไหน</summary><p>เว็บ static: HTML, CSS, JavaScript และ React/Vue ที่ build แล้ว ยังไม่รองรับ PHP, Node/Python backend หรือฐานข้อมูล</p></details>
+  <details><summary>ชำระเงินอย่างไร</summary><p>โอนผ่านธนาคารตามบัญชีที่แสดงในระบบ แล้วแจ้งยอด เวลา และเลขอ้างอิง ทีมงานตรวจรายการเดินบัญชีจริงก่อนเปิดแพ็กเกจ</p></details>
+  <details><summary>เปิดใช้งานเมื่อไร</summary><p>หลังทีมงานยืนยันยอดโอน แพ็กเกจมีอายุ 30 วันนับจากวันอนุมัติ</p></details>
+  <details><summary>หมดอายุแล้วข้อมูลหายไหม</summary><p>เว็บหยุดให้บริการแต่ไฟล์ยังเก็บไว้ ซื้อแพ็กเกจใหม่และได้รับอนุมัติก็เปิดใช้ต่อได้</p></details>
+</section>
+
+<section class="final">
+  <h2>พร้อมเปิดเว็บแรกของคุณแล้วหรือยัง</h2>
+  <a class="btn primary" data-portal="#register">สมัครใช้งานเลย →</a>
+</section>
+</main>
+
+<footer>MiniServe Cloud · Static website hosting</footer>
+<script>
+  // ปุ่มทั้งหมดชี้ไปที่ Customer Portal ตาม config.js (#register เปิดแท็บสมัครสมาชิก)
+  var portal = (window.MINISERVE_PORTAL_URL || '').replace(/\/+$/, '');
+  document.querySelectorAll('[data-portal]').forEach(function (a) { a.href = portal + '/' + a.getAttribute('data-portal'); });
+</script>
+</body>
+</html>

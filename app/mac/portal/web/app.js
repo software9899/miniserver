@@ -50,6 +50,8 @@ else if(b.id==='logout'){await api('logout',{});signOut();}
 else if(b.id==='close-modal'){$('#modal').close();}
 }catch(error){notify(error.message,true);}finally{busy=false;b.disabled=false;}}
 document.addEventListener('click',action);
+// Landing page links to /#register to open the sign-up tab directly.
+if(location.hash==='#register'){const r=document.querySelector('[data-auth="register"]');if(r&&typeof r.click==='function')r.click();}
 document.addEventListener('submit',async event=>{event.preventDefault();if(busy)return;const form=event.target;const button=form.querySelector('button[type=submit],button:not([type])');try{busy=true;if(button)button.disabled=true;const data=new FormData(form);if(form.id==='auth-form'){const result=await api(authMode,Object.fromEntries(data));form.querySelector('[name=password]').value='';if(authMode==='reset'){recovery(result.recoveryCode);notify('ตั้งรหัสผ่านใหม่แล้ว กรุณาเข้าสู่ระบบ');}else{token=result.token;sessionStorage.setItem('miniserve-token',token);await refresh();if(result.recoveryCode)recovery(result.recoveryCode);}}
 else if(form.id==='transfer-form'){const body=Object.fromEntries(data);body.orderID=form.dataset.order;body.paidAt=new Date(body.paidAt).toISOString().replace(/\.\d{3}Z$/,'Z');await api('report-transfer',body);$('#modal').close();tab='billing';await refresh();notify('แจ้งโอนแล้ว รอผู้ดูแลตรวจยอดและเปิดแพ็กเกจ');}
 else if(form.id==='review-form'){const body=Object.fromEntries(data);body.orderID=form.dataset.order;body.confirmed=data.get('confirmed')==='on';await api('review-transfer',body);$('#modal').close();await refresh();notify(body.decision==='approve'?'อนุมัติยอดและอัปเดตแพ็กเกจแล้ว':'ส่งผลไม่อนุมัติให้ลูกค้าแล้ว');}

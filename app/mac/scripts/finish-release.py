@@ -9,9 +9,9 @@ import subprocess
 import sys
 
 stage, app = (Path(p).resolve() for p in sys.argv[1:3])
-root = Path(__file__).resolve().parents[1]   # app/
+root = Path(__file__).resolve().parents[1]   # app/mac/
 install = root / 'dist'      # installed once: pkg/zip + Launcher
-patch = root.parent / 'patch'     # updated every build: current.json + releases/
+patch = root.parents[1] / 'patch'     # updated every build: current.json + releases/
 install.mkdir(parents=True, exist_ok=True)
 patch.mkdir(parents=True, exist_ok=True)
 with (app/'Contents/Info.plist').open('rb') as f:
