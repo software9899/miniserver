@@ -26,11 +26,11 @@ Open **Customer Portal** in MiniServe, start it, wait for local identity verific
 
 ## เริ่มใช้งาน
 
-**ติดตั้งครั้งแรก:** เปิด `dist/MiniServe-Latest.pkg` แล้วเปิด MiniServe จาก Applications ตัวติดตั้งรวม Launcher และ release ปัจจุบัน เมื่อเปิดครั้งแรก Launcher จะคัดลอก release ไปยังพื้นที่ผู้ใช้ จึงอัปเดตภายหลังได้โดยไม่ต้องใช้สิทธิ์เขียน Applications
+**ติดตั้งครั้งแรก:** เปิด `dist/install/MiniServe-Latest.pkg` แล้วเปิด MiniServe จาก Applications ตัวติดตั้งรวม Launcher และ release ปัจจุบัน เมื่อเปิดครั้งแรก Launcher จะคัดลอก release ไปยังพื้นที่ผู้ใช้ จึงอัปเดตภายหลังได้โดยไม่ต้องใช้สิทธิ์เขียน Applications
 
 Launcher 1.2 เปิดโหมด **เลือก Path รุ่นล่าสุดอัตโนมัติ** เป็นค่าเริ่มต้น โดยอ่าน `current.json` ข้าง Launcher หรือในพื้นที่อัปเดตของผู้ใช้ ไม่ติดอยู่กับ path รุ่นเก่าที่เคยบันทึกไว้ หากต้องการแหล่งอื่นให้กด **เลือก Path เอง** การอัปเดตยังต้องมี release ใหม่ในแหล่งนั้น และต้อง Quit engine รุ่นเดิมก่อนสลับรุ่น
 
-**ถ้าใช้จาก source อยู่แล้ว:** เปิด `dist/MiniServe Launcher.app` ตัวเดิม โหลด `dist/current.json` และกดเปิด MiniServe ไม่ต้องติดตั้ง `.pkg` ใหม่ หาก Launcher รุ่นเก่ายังเปิดอยู่ให้ปิดก่อน
+**ถ้าใช้จาก source อยู่แล้ว:** เปิด `dist/install/MiniServe Launcher.app` ตัวเดิม Launcher จะโหลด `dist/patch/current.json` เอง และกดเปิด MiniServe ไม่ต้องติดตั้ง `.pkg` ใหม่ หาก Launcher รุ่นเก่ายังเปิดอยู่ให้ปิดก่อน
 
 ข้อมูลเว็บ/config เดิมยังอยู่ที่ `~/Library/Application Support/MiniServe/` การเปลี่ยนเวอร์ชันไม่ได้ย้ายหรือลบเว็บไซต์เดิม
 
@@ -40,7 +40,7 @@ Launcher 1.2 เปิดโหมด **เลือก Path รุ่นล่�
 4. หากต้องการให้คนทั่วไปเข้า เลือก **Network & Domains → Public URL**
 5. รอสถานะตรวจ URL ผ่าน แล้วคัดลอกลิงก์จากหน้า Hosting หรือ Public URL
 
-ตัวติดตั้งเผยแพร่เพียง **MiniServe-Latest.pkg และ MiniServe-Latest.zip** ซึ่งเป็นรุ่นเดียวกัน ดูเลขเวอร์ชัน/build ID ได้ใน `dist/release-info.json`, Launcher และตัวแอป ไฟล์ release ภายในยังเก็บแยกเพื่อไม่เขียนทับเวอร์ชันที่กำลังรัน
+ตัวติดตั้งเผยแพร่เพียง **MiniServe-Latest.pkg และ MiniServe-Latest.zip** ซึ่งเป็นรุ่นเดียวกัน ดูเลขเวอร์ชัน/build ID ได้ใน `dist/install/release-info.json`, Launcher และตัวแอป ไฟล์ release ภายในยังเก็บแยกเพื่อไม่เขียนทับเวอร์ชันที่กำลังรัน
 
 ## แผนปรับปรุงที่นำมาใช้ใน 0.4.0
 
@@ -95,6 +95,24 @@ Token เก็บใน **macOS Keychain** ส่งให้ helper ผ่า�
 - ต้องเข้าสู่บัญชี macOS หลังรีบูต รุ่นนี้ยังไม่ใช่ daemon ที่ทำงานก่อนล็อกอิน และไม่ได้เปิด automatic login หรือเปลี่ยน FileVault
 - เมนูตั้งค่าไม่ให้หลับเรียกหน้าขอสิทธิ์ผู้ดูแลของ macOS ก่อนเปลี่ยน sleep/autorestart
 
+## โฟลเดอร์ build: install กับ patch
+
+```text
+dist/
+  install/                     ติดตั้งครั้งเดียว (ส่งให้ผู้ใช้ใหม่)
+    MiniServe Launcher.app     Launcher สำหรับรันจาก workspace
+    MiniServe-Latest.pkg/.zip  ตัวติดตั้ง (Launcher + bootstrap release)
+    SHA256SUMS.txt, release-info.json
+  patch/                       อัปเดตเรื่อยๆ (ทุก build เพิ่มรุ่นใหม่ที่นี่)
+    current.json               pointer ไป release ล่าสุดที่ผ่านทดสอบ
+    releases/<version-build>/MiniServe.app
+```
+
+- ติดตั้งเครื่องใหม่: ใช้ไฟล์ใน `install/` เท่านั้น
+- อัปเดตเครื่องที่ติดตั้งแล้ว: ส่ง/ชี้ Launcher ไปที่โฟลเดอร์ `patch/` (เลือก Path เอง → `patch/` หรือ `patch/current.json`) ไม่ต้องติดตั้ง `.pkg` ซ้ำ
+- Launcher ใน `dist/install/` ติดตาม `../patch/current.json` อัตโนมัติ และยังรองรับ layout เดิมที่มี `current.json` อยู่ข้าง Launcher
+- บนเครื่องผู้ใช้ ตัวติดตั้งอยู่ที่ `/Applications/MiniServe.app` ส่วน release ที่อัปเดตอยู่ที่ `~/Library/Application Support/MiniServe/updates/` แยกกันเช่นกัน
+
 ## อัปเดตจาก Path และ rollback
 
 Launcher รับโฟลเดอร์ที่มี `current.json`, ตัวไฟล์ manifest หรือ `.app` โดยตรง แต่โหมดที่ติดตามเวอร์ชันใหม่อัตโนมัติควรเลือกโฟลเดอร์/manifest แทน path ของ `.app` รุ่นเดียว
@@ -117,7 +135,7 @@ Rollback รุ่นนี้ใช้ config schema เดิมที่เ�
 
 หน้า Launcher มี **ลองรุ่นล่าสุดอีกครั้ง** และ **เลือกเวอร์ชันก่อนหน้า** เปิด auto-open ได้ และกด Option ค้างขณะเปิด Launcher เพื่อกลับมาหน้าตั้งค่า
 
-ถ้า `.pkg` รุ่นเก่าติดตั้งแอปโดยตรงไว้ใน Applications ให้ติดตั้ง 0.4.0 ครั้งเดียวเพื่อเปลี่ยนเป็น Launcher จากนั้นอัปเดตผ่าน path ได้ รุ่นที่รันจาก workspace อยู่แล้วใช้ Launcher ใน `dist` ต่อได้เลย
+ถ้า `.pkg` รุ่นเก่าติดตั้งแอปโดยตรงไว้ใน Applications ให้ติดตั้ง 0.4.0 ครั้งเดียวเพื่อเปลี่ยนเป็น Launcher จากนั้นอัปเดตผ่าน path ได้ รุ่นที่รันจาก workspace อยู่แล้วใช้ Launcher ใน `dist/install` ต่อได้เลย
 
 ## Static Hosting และเส้นทางตรง
 

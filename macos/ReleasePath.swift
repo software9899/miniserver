@@ -46,6 +46,16 @@ enum ReleasePath {
 
 
 enum LauncherBootstrap {
+    /// Release root next to the Launcher: `<install>/../patch` (dist/install + dist/patch layout),
+    /// or the Launcher's own folder for the older flat layout. Nil when neither has current.json.
+    static func workspaceReleaseRoot(launcherBundle:URL) -> URL? {
+        let fm = FileManager.default
+        let folder = launcherBundle.deletingLastPathComponent()
+        for candidate in [folder.deletingLastPathComponent().appendingPathComponent("patch"),folder] where fm.fileExists(atPath:candidate.appendingPathComponent("current.json").path) {
+            return candidate.standardizedFileURL
+        }
+        return nil
+    }
     static func install(from bootstrap:URL,to destination:URL) throws {
         let source = try ReleasePath.resolve(bootstrap)
         let fm = FileManager.default

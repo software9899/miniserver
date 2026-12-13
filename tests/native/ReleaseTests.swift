@@ -34,6 +34,17 @@ import Foundation
         try publish()
         try fm.removeItem(at:executable)
         try check("incomplete release rejected") { rejects { _ = try ReleasePath.resolve(root,verifySignature:false) } }
+        let layout = root.appendingPathComponent("layout")
+        let installDir = layout.appendingPathComponent("install"), patchDir = layout.appendingPathComponent("patch")
+        let launcher = installDir.appendingPathComponent("MiniServe Launcher.app")
+        try fm.createDirectory(at:launcher,withIntermediateDirectories:true)
+        try check("launcher without patch folder finds nothing") { LauncherBootstrap.workspaceReleaseRoot(launcherBundle:launcher) == nil }
+        try fm.createDirectory(at:installDir,withIntermediateDirectories:true)
+        try Data("{}".utf8).write(to:installDir.appendingPathComponent("current.json"))
+        try check("flat layout still uses current.json beside Launcher") { LauncherBootstrap.workspaceReleaseRoot(launcherBundle:launcher)?.path == installDir.standardizedFileURL.path }
+        try fm.createDirectory(at:patchDir,withIntermediateDirectories:true)
+        try Data("{}".utf8).write(to:patchDir.appendingPathComponent("current.json"))
+        try check("install/patch layout prefers sibling patch folder") { LauncherBootstrap.workspaceReleaseRoot(launcherBundle:launcher)?.path == patchDir.standardizedFileURL.path }
         if CommandLine.arguments.count > 1 {
             let real = URL(fileURLWithPath:CommandLine.arguments[1])
             try check("real signed release resolves") { try !ReleasePath.resolve(real).version.isEmpty }

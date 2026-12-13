@@ -21,9 +21,8 @@ import ServiceManagement
         release = nil
         do {
             if automaticPath {
-                let adjacent = Bundle.main.bundleURL.deletingLastPathComponent()
-                if FileManager.default.fileExists(atPath:adjacent.appendingPathComponent("current.json").path) {
-                    source = adjacent.path
+                if let workspace = LauncherBootstrap.workspaceReleaseRoot(launcherBundle:Bundle.main.bundleURL) {
+                    source = workspace.path
                 } else {
                     let destination = storage.appendingPathComponent("updates")
                     if !FileManager.default.fileExists(atPath:destination.appendingPathComponent("current.json").path), let resources = Bundle.main.resourceURL {
@@ -128,7 +127,7 @@ import ServiceManagement
                     UserDefaults.standard.set(value,forKey:"automaticReleasePath"); model.reload()
                 }
                 HStack { TextField("โฟลเดอร์ release / current.json / MiniServe.app",text:$model.source).disabled(model.automaticPath); Button("เลือก Path เอง") { model.choose() } }
-                Text(model.automaticPath ? "ติดตาม current.json ข้าง Launcher หรือในโฟลเดอร์อัปเดตของผู้ใช้ทุกครั้งที่เปิด" : "ใช้ Path ที่เลือกเอง เปิดตัวเลือกด้านบนเพื่อกลับไปติดตามรุ่นล่าสุด").font(.caption).foregroundStyle(.secondary)
+                Text(model.automaticPath ? "ติดตาม current.json ในโฟลเดอร์ patch ข้าง Launcher หรือในโฟลเดอร์อัปเดตของผู้ใช้ทุกครั้งที่เปิด" : "ใช้ Path ที่เลือกเอง เปิดตัวเลือกด้านบนเพื่อกลับไปติดตามรุ่นล่าสุด").font(.caption).foregroundStyle(.secondary)
                 if let release = model.release {
                     Text("พร้อมใช้เวอร์ชัน \(release.version)").font(.title2.bold()).foregroundStyle(.green)
                     Text((release.buildID ?? release.version) + "\n" + release.appURL.path).font(.system(size:12,design:.monospaced)).textSelection(.enabled)
