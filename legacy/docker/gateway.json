@@ -1,0 +1,1 @@
+{"admin":{"listen":"unix//run/caddy/admin.sock"},"apps":{"http":{"servers":{"web":{"listen":[":80"],"routes":[{"handle":[{"handler":"static_response","status_code":404,"body":"Add a domain in MiniServe to route this request."}]}]}}}}}

@@ -1,0 +1,60 @@
+name: miniserve
+services:
+  manager:
+    build: .
+    image: miniserve-manager:0.1.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Run the MiniServe app or scripts/setup.py first}"
+      HOST_DATA_ROOT: "${HOST_DATA_ROOT:?Data directory is required}"
+      BACKUP_INTERVAL_HOURS: "${BACKUP_INTERVAL_HOURS:-24}"
+      DOCKER_NETWORK: homeserver-web
+    volumes:
+      - "${DOCKER_SOCKET_PATH:-/var/run/docker.sock}:/var/run/docker.sock"
+      - "${HOST_DATA_ROOT}/state:/srv/state"
+      - "${HOST_DATA_ROOT}/projects:/srv/projects"
+      - "${HOST_DATA_ROOT}/site-data:/srv/site-data"
+      - "${HOST_DATA_ROOT}/backups:/srv/backups"
+      - caddy-admin:/run/caddy
+    networks: [control]
+    depends_on: [gateway]
+    mem_limit: 256m
+    cpus: 0.5
+    logging: &logging
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8090:80"
+    volumes:
+      - ./gateway.json:/etc/caddy/config.json:ro
+      - caddy-admin:/run/caddy
+      - caddy-data:/data
+      - caddy-config:/config
+    command: [caddy, run, --config, /etc/caddy/config.json]
+    networks: [web, control]
+    mem_limit: 128m
+    cpus: 0.5
+    logging: *logging
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: [public]
+    restart: unless-stopped
+    command: [tunnel, --no-autoupdate, run]
+    environment:
+      TUNNEL_TOKEN: "${CLOUDFLARE_TUNNEL_TOKEN:-}"
+    networks: [web]
+    mem_limit: 128m
+    logging: *logging
+networks:
+  web:
+    name: homeserver-web
+  control:
+volumes:
+  caddy-admin:
+  caddy-data:
+  caddy-config:

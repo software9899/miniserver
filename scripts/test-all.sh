@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+./scripts/test-native.sh
+./scripts/test-portal.sh
+xcrun swiftc macos/ReleasePath.swift macos/NativeServer.swift macos/Maintenance.swift tests/native/ReleaseTests.swift \
+  -parse-as-library -swift-version 5 -module-cache-path "$PWD/build/swift-cache" \
+  -framework Security -framework Network -o build/release-tests
+./build/release-tests "${1:-$PWD/dist}"
+xcrun swiftc macos/NativeServer.swift macos/Tunnel.swift macos/Maintenance.swift tests/native/LifecycleTests.swift \
+  -parse-as-library -swift-version 5 -module-cache-path "$PWD/build/swift-cache" \
+  -framework Security -framework Network -o build/lifecycle-tests
+./build/lifecycle-tests
+python3 tests/test_release_pipeline.py
+if [[ "${MINISERVE_NETWORK_TESTS:-0}" == 1 ]]; then ./build/native-tests --network; fi

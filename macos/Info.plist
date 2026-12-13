@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>MiniServe</string>
+<key>CFBundleDisplayName</key><string>MiniServe</string>
+<key>CFBundleIdentifier</key><string>local.miniserve.app</string>
+<key>CFBundleExecutable</key><string>MiniServe</string>
+<key>MiniServeBuildID</key><string>__BUILD_ID__</string>
+<key>MiniServeManagedLaunch</key><true/>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>__VERSION__</string>
+<key>CFBundleVersion</key><string>__VERSION__</string>
+<key>LSMinimumSystemVersion</key><string>13.0</string>
+<key>NSLocalNetworkUsageDescription</key><string>MiniServe hosts your websites for devices on your network.</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/><key>NSAllowsArbitraryLoads</key><true/></dict>
+<key>NSHumanReadableCopyright</key><string>MiniServe · Personal Web Server</string>
+</dict></plist>
