@@ -11,8 +11,8 @@ import plistlib,sys
 with open(sys.argv[1],'wb') as handle:
     plistlib.dump(dict(CFBundleName='MiniServe Launcher', CFBundleDisplayName='MiniServe Launcher',
         CFBundleIdentifier='local.miniserve.launcher', CFBundleExecutable='MiniServeLauncher',
-        CFBundlePackageType='APPL', CFBundleIconFile='AppIcon', CFBundleShortVersionString='1.3.0', CFBundleVersion='4',
-        LSMinimumSystemVersion='13.0', NSHighResolutionCapable=True,
+        CFBundlePackageType='APPL', CFBundleIconFile='AppIcon', CFBundleShortVersionString='1.4.0', CFBundleVersion='5',
+        LSMinimumSystemVersion='13.0', NSHighResolutionCapable=True, LSUIElement=True,
         MiniServePatchPath=sys.argv[2]),handle)
 PY
 xcrun swiftc ${SWIFT_FIX_FLAGS[@]+"${SWIFT_FIX_FLAGS[@]}"} macos/Launcher.swift macos/ReleasePath.swift macos/NativeServer.swift macos/Maintenance.swift \

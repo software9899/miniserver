@@ -13,7 +13,7 @@ miniserver/
   app/                ติดตั้งครั้งเดียว แยกตามระบบปฏิบัติการ
     mac/              macOS (ใช้งานได้แล้ว)
       MiniServe-Latest.pkg   ← ดับเบิลคลิกตัวนี้เพื่อติดตั้งบน Mac (มีหลัง build)
-      MiniServe Launcher.app, MiniServe-Latest.zip, SHA256SUMS.txt
+      MiniServe-Latest.zip, SHA256SUMS.txt
       source/         source code ของแอป Mac (macos/, portal/, scripts/, tests/ ...)
     windows/          ยังไม่มี (เตรียมโฟลเดอร์ไว้)
     linux/            ยังไม่มี (เตรียมโฟลเดอร์ไว้)
@@ -25,26 +25,25 @@ miniserver/
   instruction/        คู่มือการใช้งาน (เปิด instruction/index.html ด้วยเบราว์เซอร์)
 ```
 
-**app = เปลือกนอก ติดตั้งครั้งเดียว** ติดตั้งจาก `app/<ระบบ>/` บนแต่ละเครื่อง (ตอนนี้มีเฉพาะ Mac) สิ่งที่ติดตั้งคือ **Launcher** ซึ่งแทบไม่ต้องเปลี่ยน หน้าที่ของมันคือหารุ่นล่าสุดแล้วเปิดให้
+**app = ติดตั้งครั้งเดียว** ติดตั้ง `MiniServe.app` จาก `app/<ระบบ>/` (ตอนนี้มีเฉพาะ Mac) กดแล้วเปิดที่ตัวมันเอง
 
-**patch = ตัวงานด้านใน อัปเดตได้เรื่อยๆ** ทุกครั้งที่ build รุ่นใหม่ release ใหม่จะถูกเพิ่มใน `patch/releases/` และ `current.json` จะชี้ไปรุ่นนั้น (หลังผ่านทดสอบแล้วเท่านั้น) หน้าจอทั้งหมดที่ผู้ใช้เห็นข้างใน (หน้า Hosting, Network, Customer Portal ฯลฯ) อยู่ใน release นี้
+**patch = อัปเดตแบบ VS Code** ทุกครั้งที่ build รุ่นใหม่ release จะถูกเพิ่มใน `patch/releases/` และ `current.json` ชี้ไปรุ่นนั้น (หลังผ่านทดสอบเท่านั้น) แอปตรวจ `patch/current.json` ตอนเปิดและทุก 5 นาที ถ้ามีรุ่นใหม่จะขึ้นแถบ **อัปเดตและเปิดใหม่** กดแล้วแอปเปลี่ยนตัวเองในที่เดิม (`macos/apply-update.sh`) และเปิดใหม่ ถ้ารุ่นใหม่ไม่ยืนยันการเริ่มทำงานภายใน 60 วินาที จะกลับรุ่นเดิมและไม่เสนอรุ่นนั้นอีก
 
 ```text
-ติดตั้ง app ครั้งเดียว ──► Launcher เปิดทุกครั้ง
-                              │ อ่าน patch/current.json
-                              ▼
-                         มีรุ่นใหม่? ── ใช่ ──► เปิดรุ่นใหม่ หน้าจอด้านในเปลี่ยนตาม
-                              │                 (เปิดไม่สำเร็จ → กลับรุ่นที่เคยใช้ได้)
-                              └── ไม่ ──► เปิดรุ่นเดิม
+ติดตั้ง MiniServe.app ครั้งเดียว
+        │ เปิดแอป → ตรวจ patch/current.json
+        ▼
+   มีรุ่นใหม่? ── ใช่ ──► แถบ "อัปเดตและเปิดใหม่" → แอปเปลี่ยนตัวเอง → เปิดใหม่
+        │                  (เปิดไม่สำเร็จ → กลับรุ่นเดิมอัตโนมัติ)
+        └── ไม่ ──► ใช้งานต่อ
 ```
 
-ผลคือ **ติดตั้ง app ครั้งเดียว** เวลามีอัปเดตไม่ต้องติดตั้ง `.pkg` ซ้ำ แค่วาง release ใหม่ใน `patch/` แล้ว Quit แอปเดิมและเปิดผ่าน Launcher อีกครั้ง ข้อมูลเว็บและ config อยู่ที่ `~/Library/Application Support/MiniServe/` ไม่ถูกแตะ
+ข้อมูลเว็บและ config อยู่ที่ `~/Library/Application Support/MiniServe/` ไม่ถูกแตะเมื่ออัปเดต รุ่นก่อนหน้าเก็บไว้ที่ `…/MiniServe/updater/previous/` สำหรับเมนู **กลับไปเวอร์ชันก่อนหน้า…**
 
 **ข้อจำกัดตอนนี้ (ต้องรู้)**
-- Launcher อ่าน `patch/` จากโฟลเดอร์ในเครื่องหรือโฟลเดอร์ที่ผู้ใช้เลือก (**เลือก Path เอง**) เช่นโฟลเดอร์แชร์ ยัง**ไม่ได้ดาวน์โหลด patch จากอินเทอร์เน็ตเอง** ถ้าต้องการอัปเดตผ่านเน็ตต้องเพิ่ม update server + ตรวจลายเซ็นก่อน
-- เครื่องที่ติดตั้งจาก `.pkg` และไม่ได้ชี้ไปที่ `patch/` จะใช้ release ที่มากับตัวติดตั้ง (คัดลอกไว้ที่ `~/Library/Application Support/MiniServe/updates/`) จนกว่าจะเลือก Path มาที่ `patch/`
+- แอปอ่าน `patch/` ในเครื่องที่ build (path ถูกบันทึกตอน build) ยัง**ไม่ได้ดาวน์โหลด patch จากอินเทอร์เน็ตเอง** ถ้าต้องการอัปเดตผ่านเน็ตต้องเพิ่ม update server + ตรวจลายเซ็นก่อน
+- ตัวติดตั้งให้ผู้ใช้ที่ล็อกอินเป็นเจ้าของ `/Applications/MiniServe.app` (เหมือนแอปที่ลากติดตั้งเอง) เพื่อให้แอปเปลี่ยนตัวเองได้
 - release ใน `patch/` ตอนนี้เป็นของ Mac เท่านั้น เมื่อมี Windows/Linux แต่ละระบบต้องมี pointer ของตัวเองใน `patch/` เพราะไฟล์แอปใช้ข้ามระบบไม่ได้
-- Launcher ใน `app/mac/` หา `patch/current.json` ที่ชั้นบนสุดของ repo ให้อัตโนมัติ
 
 **landing = หน้าเว็บสำหรับหาลูกค้า** หน้า static แนะนำบริการและแพ็กเกจ (Starter 99 / Pro 299 บาท ต่อ 30 วัน) ปุ่มสมัครพาไปที่ Customer Portal (`/#register`) ซึ่งเป็นที่สมัครสมาชิก เลือกแพ็กเกจ และแจ้งโอนจริง ก่อนเปิดให้คนภายนอกเข้า ต้องตั้ง URL สาธารณะของ Portal ใน `landing/config.js` แล้วเอา `landing/` ไปเปิดเป็นเว็บผ่าน Hosting ของ MiniServe หรือ static hosting อื่น ดู `landing/README.md`
 
@@ -70,11 +69,11 @@ Open **Customer Portal** in MiniServe, start it, wait for local identity verific
 
 ## เริ่มใช้งาน
 
-**ติดตั้งครั้งแรก:** เปิด `app/mac/MiniServe-Latest.pkg` แล้วเปิด MiniServe จาก Applications ตัวติดตั้งรวม Launcher และ release ปัจจุบัน เมื่อเปิดครั้งแรก Launcher จะคัดลอก release ไปยังพื้นที่ผู้ใช้ จึงอัปเดตภายหลังได้โดยไม่ต้องใช้สิทธิ์เขียน Applications
+**ติดตั้งครั้งแรก:** เปิด `app/mac/MiniServe-Latest.pkg` แล้วเปิด MiniServe จาก Applications แอปที่ติดตั้งคือ MiniServe ตัวจริง กดแล้วเปิดที่ตัวเอง
 
-Launcher 1.2 เปิดโหมด **เลือก Path รุ่นล่าสุดอัตโนมัติ** เป็นค่าเริ่มต้น โดยอ่าน `current.json` ข้าง Launcher หรือในพื้นที่อัปเดตของผู้ใช้ ไม่ติดอยู่กับ path รุ่นเก่าที่เคยบันทึกไว้ หากต้องการแหล่งอื่นให้กด **เลือก Path เอง** การอัปเดตยังต้องมี release ใหม่ในแหล่งนั้น และต้อง Quit engine รุ่นเดิมก่อนสลับรุ่น
+อัปเดต: build รุ่นใหม่ลง `patch/` แล้วกด **อัปเดตและเปิดใหม่** ในแอป (ดูหัวข้อ "อัปเดตในตัวแอปและ rollback") ไม่ต้องติดตั้ง `.pkg` ซ้ำ
 
-**ถ้าใช้จาก source อยู่แล้ว:** เปิด `app/mac/MiniServe Launcher.app` ตัวเดิม Launcher จะโหลด `patch/current.json` เอง และกดเปิด MiniServe ไม่ต้องติดตั้ง `.pkg` ใหม่ หาก Launcher รุ่นเก่ายังเปิดอยู่ให้ปิดก่อน
+**ถ้าเคยติดตั้งรุ่นที่ใช้ Launcher:** ติดตั้ง `MiniServe-Latest.pkg` รุ่นปัจจุบันหนึ่งครั้ง ตัวติดตั้งจะแทนที่ Launcher เดิมด้วยแอปที่อัปเดตตัวเองได้
 
 ข้อมูลเว็บ/config เดิมยังอยู่ที่ `~/Library/Application Support/MiniServe/` การเปลี่ยนเวอร์ชันไม่ได้ย้ายหรือลบเว็บไซต์เดิม
 
@@ -84,7 +83,7 @@ Launcher 1.2 เปิดโหมด **เลือก Path รุ่นล่�
 4. หากต้องการให้คนทั่วไปเข้า เลือก **Network & Domains → Public URL**
 5. รอสถานะตรวจ URL ผ่าน แล้วคัดลอกลิงก์จากหน้า Hosting หรือ Public URL
 
-ตัวติดตั้งเผยแพร่เพียง **MiniServe-Latest.pkg และ MiniServe-Latest.zip** ซึ่งเป็นรุ่นเดียวกัน ดูเลขเวอร์ชัน/build ID ได้ใน `app/mac/release-info.json`, Launcher และตัวแอป ไฟล์ release ภายในยังเก็บแยกเพื่อไม่เขียนทับเวอร์ชันที่กำลังรัน
+ตัวติดตั้งเผยแพร่เพียง **MiniServe-Latest.pkg และ MiniServe-Latest.zip** ซึ่งเป็นรุ่นเดียวกัน ดูเลขเวอร์ชัน/build ID ได้ใน `app/mac/release-info.json` และในตัวแอป ไฟล์ release ภายในยังเก็บแยกเพื่อไม่เขียนทับเวอร์ชันที่กำลังรัน
 
 ## แผนปรับปรุงที่นำมาใช้ใน 0.4.0
 
@@ -135,33 +134,30 @@ Token เก็บใน **macOS Keychain** ส่งให้ helper ผ่า�
 - หากพักหรือนำเว็บที่แชร์ออก Tunnel ที่เลือกเว็บนั้นจะหยุด
 - การเปลี่ยนพอร์ตขณะรันจะเริ่ม server ใหม่ หากเริ่มไม่ได้จะพยายามกลับไปใช้ค่าเดิม
 - Auto-start Tunnel เปิดได้ใน Public URL ต้องมีเว็บที่เลือกเปิดใช้งาน และ token หากใช้ Named Tunnel
-- เริ่มเมื่อเข้า macOS ควรตั้งที่ **Launcher** เพื่ออ่าน release ปัจจุบัน ไม่ผูก Login Item กับไฟล์รุ่นเก่า
+- เริ่มเมื่อเข้า macOS ตั้งได้จากเมนู **การตั้งค่า Mac → เปิด / ปิด เริ่มเมื่อเข้าสู่ระบบ** ผูกกับ `/Applications/MiniServe.app` ซึ่งเป็นรุ่นปัจจุบันเสมอ
 - ต้องเข้าสู่บัญชี macOS หลังรีบูต รุ่นนี้ยังไม่ใช่ daemon ที่ทำงานก่อนล็อกอิน และไม่ได้เปิด automatic login หรือเปลี่ยน FileVault
 - เมนูตั้งค่าไม่ให้หลับเรียกหน้าขอสิทธิ์ผู้ดูแลของ macOS ก่อนเปลี่ยน sleep/autorestart
 
-## อัปเดตจาก Path และ rollback
-
-Launcher รับโฟลเดอร์ที่มี `current.json`, ตัวไฟล์ manifest หรือ `.app` โดยตรง แต่โหมดที่ติดตามเวอร์ชันใหม่อัตโนมัติควรเลือกโฟลเดอร์/manifest แทน path ของ `.app` รุ่นเดียว
+## อัปเดตในตัวแอปและ rollback
 
 ```text
-Installer ครั้งแรก → Launcher ที่คงเดิม
-                       ↓ current.json
-                    releases/<version-build>/MiniServe.app
-                       ↓ ตรวจ local HTTP แล้วส่ง startup receipt
-                    บันทึก last-good release
+build-mac.sh ──► patch/releases/<version-build>/MiniServe.app + current.json (หลังผ่านทดสอบ)
+                     │
+MiniServe.app ───────┘ ตรวจตอนเปิดและทุก 5 นาที → แถบ "อัปเดตและเปิดใหม่"
+   │ กด: หยุดเว็บ → เรียก apply-update.sh → Quit
+   ▼
+apply-update.sh: รอแอปปิด → ตรวจลายเซ็น → ย้ายรุ่นปัจจุบันไป updater/previous/
+                 → วางรุ่นใหม่ที่ /Applications/MiniServe.app → เปิดพร้อม token
+                 → รอ startup receipt ≤60 วินาที
+                     ├─ ผ่าน: เสร็จ
+                     └─ ไม่ผ่าน: ปิดรุ่นใหม่ → คืนรุ่นเดิม → บันทึก build ใน blocked-builds.txt → เปิดรุ่นเดิม
 ```
 
-Build จะสร้าง path ใหม่ทุกครั้งและไม่เขียนทับตัวที่กำลังรัน Manifest ระบุทั้ง version, build ID และ relative path โดยตรวจว่า path อยู่ใน release root และลายเซ็นครบ
-
-หลังเปิดแอป Launcher รอ startup receipt ที่มี token เฉพาะครั้ง, เวอร์ชัน และ PID ตรงกัน สำหรับ server ที่ auto-start ต้องผ่าน local HTTP proof ก่อน ถ้าตั้งไม่ให้ auto-start จะยืนยันเฉพาะว่า config/app เริ่มได้ ไม่อ้างว่าเว็บกำลังให้บริการ
-
-หากไม่ผ่านภายในประมาณ 60 วินาที Launcher จะพยายามปิดรุ่นที่เริ่มไม่สำเร็จ แล้วกลับไป last-good release ถ้ามี จะไม่ force quit แอปที่ยังไม่ยอมปิด และไม่บันทึกรุ่นเก่าที่ไม่มี receipt support เป็น last-good หากรุ่นแรกยังไม่เคยสำเร็จ จะไม่มีรุ่นให้ rollback และแสดงข้อผิดพลาด
-
-Rollback รุ่นนี้ใช้ config schema เดิมที่เข้ากันได้ ไม่ได้เป็นระบบย้ายฐานข้อมูลหรือย้อน schema แบบทั่วไป เมื่อมี schema ใหม่ในอนาคตต้องเพิ่ม migration/rollback ของข้อมูลก่อนปล่อยรุ่นนั้น
-
-หน้า Launcher มี **ลองรุ่นล่าสุดอีกครั้ง** และ **เลือกเวอร์ชันก่อนหน้า** เปิด auto-open ได้ และกด Option ค้างขณะเปิด Launcher เพื่อกลับมาหน้าตั้งค่า
-
-ถ้า `.pkg` รุ่นเก่าติดตั้งแอปโดยตรงไว้ใน Applications ให้ติดตั้ง 0.4.0 ครั้งเดียวเพื่อเปลี่ยนเป็น Launcher จากนั้นอัปเดตผ่าน path ได้ รุ่นที่รันจาก workspace อยู่แล้วใช้ Launcher ใน `app/mac/` ต่อได้เลย
+- แอปเสนอ build ที่ต่างจากตัวที่รันอยู่และไม่อยู่ใน `blocked-builds.txt` เท่านั้น
+- เมนู **การตั้งค่า Mac → กลับไปเวอร์ชันก่อนหน้า…** สลับกลับไปรุ่นใน `updater/previous/` และ block รุ่นปัจจุบันไม่ให้เสนออีก
+- ตัวติดตั้งให้ผู้ใช้ที่ล็อกอินเป็นเจ้าของ `/Applications/MiniServe.app` (postinstall) เพื่อให้แอปเปลี่ยนตัวเองได้ ถ้าไม่ใช่เจ้าของ แถบอัปเดตจะบอกให้ติดตั้ง pkg ใหม่หนึ่งครั้ง
+- Rollback ใช้ config schema เดิมที่เข้ากันได้ ไม่ใช่ระบบย้อน schema ฐานข้อมูล เมื่อมี schema ใหม่ต้องเพิ่ม migration ก่อนปล่อยรุ่นนั้น
+- `app/mac/source/macos/Launcher.swift` ยังเก็บไว้เป็นเครื่องมือ dev (`build-launcher.sh`) แต่ไม่อยู่ในตัวติดตั้งแล้ว
 
 ## Static Hosting และเส้นทางตรง
 
@@ -207,7 +203,7 @@ Rollback รุ่นนี้ใช้ config schema เดิมที่เ�
 ```text
 ~/Library/Application Support/MiniServe/
   projects/                    เว็บตัวอย่าง/โปรเจกต์เดิม
-  updates/                     releases ของการติดตั้งผ่าน Launcher
+  updater/                     สคริปต์อัปเดต, previous/ (รุ่นก่อนหน้า), update.log, blocked-builds.txt
   launch-receipts/              startup handshake ชั่วคราว
   native-v2/
     config.json                config schema 2 ใช้ต่อจากรุ่นเดิม
@@ -249,11 +245,11 @@ MINISERVE_NETWORK_TESTS=1 ./app/mac/source/scripts/test-all.sh /absolute/path/to
 | Quick Tunnel | มือถืออีกเครือข่ายเปิด URL และได้เว็บที่เลือก | Logic/lifecycle tests ผ่าน; live ยังไม่ได้ยืนยัน |
 | Named Tunnel | โดเมนเดิมเข้าได้หลัง disconnect/reconnect | ต้องใช้บัญชี/โดเมน/token ของเจ้าของ |
 | Hotspot หลุด | ไม่ขึ้นพร้อมแชร์ผิด ๆ และ reconnect ได้หลังเน็ตกลับ | helper lifecycle/retry tests ผ่าน; network จริงยังต้องตรวจ |
-| Update สำเร็จ | Launcher ได้ receipt แล้วบันทึก last-good | Protocol/path tests; GUI workflow ยังต้องตรวจ |
+| Update สำเร็จ | apply-update.sh ได้ receipt แล้วเก็บรุ่นเดิมใน updater/previous | Protocol/path tests; GUI workflow ยังต้องตรวจ |
 | Update ล้มเหลว | ไม่ใช้ตัวเสียเป็น last-good และกลับรุ่นก่อนเมื่อมี | ต้องทดสอบ AppKit launch/terminate จริง |
 | Backup/restore | เนื้อหากลับครบ, tampered files ถูกปฏิเสธ, ต้นฉบับไม่ถูกทับ | Automated tests ผ่าน |
 | Quit/Stop | เว็บหยุดและ helper ของแอปปิด | helper process lifecycle tests ผ่าน; UI Quit ยังต้องตรวจ |
-| Login/reboot | เปิด Launcher แล้วโหลดรุ่นปัจจุบันโดยไม่เปิดซ้ำ | ต้องทดสอบ login session จริง |
+| Login/reboot | เปิด /Applications/MiniServe.app ซึ่งเป็นรุ่นปัจจุบัน | ต้องทดสอบ login session จริง |
 
 เซสชันพัฒนาถูกจำกัดการเปิด listener และดาวน์โหลด GitHub จึงไม่ได้ยืนยันการดาวน์โหลด helper/Cloudflare live, UI และเครือข่ายจริง ไม่ควรนับ unit tests เป็นการรับรอง public availability หรือ uptime ของระบบ
 # miniserver

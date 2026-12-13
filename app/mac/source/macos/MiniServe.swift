@@ -18,6 +18,8 @@ import Darwin
     @Published var requests = 0
     @Published var tunnelPreferences = TunnelPreferences()
     @Published var maintenance = MaintenancePreferences()
+    @Published var update: ResolvedRelease?
+    var updateTimer: Timer?
     var pendingPreviousConfig:HostingConfig?
     lazy var diagnostics = DiagnosticLog(root:root)
     @Published var cpuPercent = 0.0
@@ -50,6 +52,10 @@ import Darwin
                 Task { @MainActor in self?.sampleResources() }
             }
             if config.autoStart { start() } else { ManagedLaunch.acknowledge(version:version,serverReady:false) }
+            checkForUpdate()
+            updateTimer = Timer.scheduledTimer(withTimeInterval:300,repeats:true) { [weak self] _ in
+                Task { @MainActor in self?.checkForUpdate() }
+            }
             timer = Timer.scheduledTimer(withTimeInterval:60,repeats:true) { [weak self] _ in
                 Task { @MainActor in
                     guard let self, self.config.dailyBackup, !self.busy else { return }
@@ -302,6 +308,31 @@ import Darwin
             message = "นำเข้า certificate แล้ว เปิด HTTPS และกดบันทึก ใช้ certificate ที่ครอบคลุมโดเมนทั้งหมดที่ให้บริการ"
         } catch { message = error.localizedDescription }
     }
+    func checkForUpdate() { update = SelfUpdate.available() }
+    /// VS Code-style: confirm, stop the sites, hand over to the updater and quit; the new build reopens itself.
+    func installUpdate() {
+        guard let update, let build = update.buildID else { return }
+        let alert = NSAlert(); alert.messageText = "อัปเดตเป็น MiniServe \(update.version) และเปิดใหม่?"
+        alert.informativeText = "เว็บทุกเว็บจะหยุดชั่วคราวระหว่างอัปเดต (ปกติไม่ถึงหนึ่งนาที) ถ้ารุ่นใหม่เปิดไม่สำเร็จ ระบบจะกลับไปใช้รุ่นปัจจุบันให้เอง"
+        alert.addButton(withTitle:"อัปเดตและเปิดใหม่"); alert.addButton(withTitle:"ไว้ทีหลัง")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        restart { try SelfUpdate.start(newApp:update.appURL,build:build) }
+    }
+    func rollbackUpdate() {
+        let alert = NSAlert(); alert.messageText = "กลับไปใช้เวอร์ชันก่อนหน้า?"
+        alert.informativeText = "แอปจะปิดและเปิดใหม่เป็นรุ่นก่อนหน้า (\(SelfUpdate.previousBuild ?? "-")) รุ่นปัจจุบันจะไม่ถูกเสนอให้อัปเดตอีก"
+        alert.addButton(withTitle:"กลับไปรุ่นก่อนหน้า"); alert.addButton(withTitle:"ยกเลิก")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        restart { try SelfUpdate.startRollback() }
+    }
+    private func restart(_ handOver:() throws -> Void) {
+        do {
+            try handOver()
+            stop()
+            AppDelegate.updating = true
+            NSApplication.shared.terminate(nil)
+        } catch { message = error.localizedDescription }
+    }
     func loginItem() {
         let launcher = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("MiniServe Launcher.app")
         if FileManager.default.fileExists(atPath:launcher.path) {
@@ -534,6 +565,9 @@ struct HostingDashboard: View {
                 Menu("การตั้งค่า Mac") {
                     Button("เปิด / ปิด เริ่มเมื่อเข้าสู่ระบบ") { model.loginItem() }
                     Button("ตั้งค่าเครื่องไม่ให้หลับ…") { model.power() }
+                    Divider()
+                    Button("ตรวจหาอัปเดต") { model.checkForUpdate(); if model.update == nil { model.message = "ใช้เวอร์ชันล่าสุดอยู่แล้ว" } }
+                    if SelfUpdate.hasPrevious { Button("กลับไปเวอร์ชันก่อนหน้า…") { model.rollbackUpdate() } }
                 }
             }.padding(24).frame(width:245).frame(maxHeight:.infinity).background(LinearGradient(colors:[Color(red:0.09,green:0.39,blue:0.30),Color(red:0.04,green:0.20,blue:0.16)],startPoint:.top,endPoint:.bottom)).foregroundStyle(.white)
             VStack(spacing:0) {
@@ -547,6 +581,19 @@ struct HostingDashboard: View {
                     }.buttonStyle(.borderedProminent).tint(model.running ? .orange : .green).disabled(model.busy)
                 }.padding(20).background(.bar)
                 Divider()
+                if let update = model.update {
+                    HStack(spacing:12) {
+                        Image(systemName:"arrow.down.circle.fill").font(.title2).foregroundStyle(.white)
+                        VStack(alignment:.leading,spacing:2) {
+                            Text("มีเวอร์ชันใหม่พร้อมแล้ว · \(update.version)").font(.headline).foregroundStyle(.white)
+                            Text(SelfUpdate.canReplaceSelf ? "build \(update.buildID ?? "-") · อัปเดตแล้วแอปจะเปิดใหม่เอง" : "ต้องติดตั้ง MiniServe-Latest.pkg ใหม่หนึ่งครั้งเพื่อเปิดการอัปเดตในตัว").font(.caption).foregroundStyle(.white.opacity(0.85))
+                        }
+                        Spacer()
+                        Button("อัปเดตและเปิดใหม่") { model.installUpdate() }.buttonStyle(.borderedProminent).tint(.white).foregroundStyle(Color(red:0.09,green:0.39,blue:0.30)).disabled(!SelfUpdate.canReplaceSelf || model.busy)
+                    }
+                    .padding(.horizontal,20).padding(.vertical,12)
+                    .background(LinearGradient(colors:[Color(red:0.09,green:0.39,blue:0.30),Color(red:0.13,green:0.50,blue:0.38)],startPoint:.leading,endPoint:.trailing))
+                }
                 ScrollView {
                     VStack(alignment:.leading,spacing:24) {
                         switch selection {
@@ -645,9 +692,11 @@ struct HostingDashboard: View {
 
 final class AppDelegate:NSObject,NSApplicationDelegate {
     static var onExit:(()->Void)?
+    static var updating = false
     func applicationWillTerminate(_ notification:Notification) { AppDelegate.onExit?() }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication) -> Bool { false }
     func applicationShouldTerminate(_ sender:NSApplication) -> NSApplication.TerminateReply {
+        if AppDelegate.updating { return .terminateNow }
         if ProcessInfo.processInfo.environment["MINISERVE_LAUNCH_TOKEN"] != nil && !ManagedLaunch.completed { return .terminateNow }
         let alert = NSAlert(); alert.messageText = "Quit MiniServe และหยุดให้บริการทุกเว็บไซต์?"
         alert.informativeText = "หากต้องการซ่อนแอปและให้เว็บทำงานต่อ ให้ปิดเฉพาะหน้าต่าง"

@@ -9,6 +9,8 @@ import ServiceManagement
     @Published var message = ""
     @Published var opening = false
     @Published var autoOpen = UserDefaults.standard.object(forKey:"autoOpenRelease") as? Bool ?? true
+    /// False while opening MiniServe silently: the Launcher stays invisible unless it needs the user.
+    @Published var showUI = !((UserDefaults.standard.object(forKey:"autoOpenRelease") as? Bool ?? true) && !NSEvent.modifierFlags.contains(.option))
     private let preferences = UserDefaults.standard
     private var launchTask:Task<Void,Never>?
     private var receiptURL:URL?
@@ -62,9 +64,11 @@ import ServiceManagement
     }
     func openRelease() {
         guard !opening else { return }
-        reload(); guard let release else { return }
+        reload(); guard let release else { showUI = true; return }
         if let active = NSRunningApplication.runningApplications(withBundleIdentifier:"local.miniserve.app").first {
             active.activate(options:[.activateIgnoringOtherApps])
+            if !showUI && active.bundleURL?.standardizedFileURL == release.appURL.standardizedFileURL { NSApplication.shared.terminate(nil); return }
+            showUI = true
             message = active.bundleURL?.standardizedFileURL == release.appURL.standardizedFileURL ? "เวอร์ชันนี้เปิดอยู่แล้ว" : "กรุณา Quit MiniServe รุ่นเดิมก่อนสลับเวอร์ชัน เว็บและ Tunnel จะหยุดชั่วคราว"
             return
         }
@@ -90,14 +94,14 @@ import ServiceManagement
             }
             guard app.bundleURL?.resolvingSymlinksInPath().path == candidate.appURL.resolvingSymlinksInPath().path else { throw HostingError("macOS เปิดแอปคนละ path จึงไม่รับรอง release นี้") }
             if !candidate.managedLaunch {
-                opening = false; message = "เปิดรุ่นเก่าแล้ว แต่รุ่นนี้ยังไม่มี startup health check จึงไม่บันทึกเป็นรุ่นสำหรับ rollback"; return
+                opening = false; showUI = true; message = "เปิดรุ่นเก่าแล้ว แต่รุ่นนี้ยังไม่มี startup health check จึงไม่บันทึกเป็นรุ่นสำหรับ rollback"; return
             }
             for _ in 0..<120 {
                 if let data = try? Data(contentsOf:receipt), let result = try? JSONDecoder().decode(LaunchReceipt.self,from:data), result.token == token, result.version == candidate.version, result.pid == app.processIdentifier {
                     if let previous = preferences.string(forKey:"lastGoodRelease"), previous != candidate.appURL.path { preferences.set(previous,forKey:"previousGoodRelease") }
                     preferences.set(candidate.appURL.path,forKey:"lastGoodRelease")
                     release = candidate; opening = false
-                    if rollback { message = "กลับมาใช้เวอร์ชันที่ตรวจผ่านแล้ว \(candidate.version)" }
+                    if rollback { showUI = true; message = "กลับมาใช้เวอร์ชันที่ตรวจผ่านแล้ว \(candidate.version)" }
                     else { NSApplication.shared.terminate(nil) }
                     return
                 }
@@ -116,7 +120,7 @@ import ServiceManagement
                 await launch(previous,rollback:true); return
             }
             throw HostingError("แอปไม่ผ่าน startup health check และยังไม่มีรุ่นก่อนหน้าที่ตรวจผ่าน เลือก path ใหม่หรือดู log ในโฟลเดอร์ข้อมูล")
-        } catch { opening = false; message = error.localizedDescription }
+        } catch { opening = false; showUI = true; message = error.localizedDescription }
     }
 }
 private let brandGreen = Color(red:0.09,green:0.39,blue:0.30)
@@ -145,6 +149,7 @@ struct LauncherView:View {
             }.padding(24)
         }
         .frame(minWidth:520,minHeight:showAdvanced ? 640 : 430)
+        .background(WindowVisibility(visible:model.showUI))
         .textFieldStyle(.roundedBorder)
         .onAppear { if model.autoOpen && !NSEvent.modifierFlags.contains(.option) { model.openRelease() } }
     }
@@ -196,6 +201,28 @@ struct LauncherView:View {
             Text("ข้อมูลเว็บอยู่ที่ Library/Application Support/MiniServe ไม่เปลี่ยนเมื่ออัปเดต").font(.caption).foregroundStyle(.secondary)
         }
     }
+}
+
+/// Hides the Launcher window (and Dock icon, via LSUIElement) while it silently opens MiniServe;
+/// shows it and a Dock icon only when the user is needed (error, Option key, no release).
+struct WindowVisibility:NSViewRepresentable {
+    let visible:Bool
+    final class Probe:NSView {
+        var visible = false
+        override func viewDidMoveToWindow() { super.viewDidMoveToWindow(); apply() }
+        func apply() {
+            guard let window else { return }
+            window.alphaValue = visible ? 1 : 0
+            window.ignoresMouseEvents = !visible
+            if visible {
+                NSApp.setActivationPolicy(.regular)
+                NSApp.activate(ignoringOtherApps:true)
+                window.makeKeyAndOrderFront(nil)
+            }
+        }
+    }
+    func makeNSView(context:Context) -> Probe { let probe = Probe(); probe.visible = visible; return probe }
+    func updateNSView(_ probe:Probe,context:Context) { if probe.visible != visible { probe.visible = visible; probe.apply() } }
 }
 
 @main struct MiniServeLauncher:App {

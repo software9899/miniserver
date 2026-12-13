@@ -94,7 +94,7 @@ footer{color:var(--muted);font-size:13px;margin-top:40px}
     <div class="card"><h4>📖 instruction</h4><code>instruction/index.html</code><p>คู่มือนี้</p></div>
   </div>
   <h3>ติดตั้งครั้งเดียว อัปเดตจาก patch</h3>
-  <p>สิ่งที่ติดตั้งใน <code>/Applications</code> คือ <b>Launcher</b> เมื่อเปิด มันจะอ่าน <code>patch/current.json</code> แล้วเปิด MiniServe รุ่นล่าสุดให้ หน้าจอข้างในแอปจึงเปลี่ยนตามรุ่นใหม่ได้เลยโดยไม่ต้องติดตั้งซ้ำ ถ้ารุ่นใหม่เปิดไม่สำเร็จ Launcher จะกลับไปใช้รุ่นที่เคยใช้ได้</p>
+  <p>ทำงานแบบเดียวกับ VS Code: ติดตั้ง <b>MiniServe.app</b> ใน <code>/Applications</code> ครั้งเดียว แอปจะตรวจ <code>patch/current.json</code> เองทุกครั้งที่เปิด (และทุก 5 นาที) ถ้ามีรุ่นใหม่จะขึ้นแถบ <span class="ui">อัปเดตและเปิดใหม่</span> กดแล้วแอปจะเปลี่ยนตัวเองเป็นรุ่นใหม่และเปิดขึ้นมาใหม่ ถ้ารุ่นใหม่เปิดไม่สำเร็จ จะกลับไปใช้รุ่นเดิมให้อัตโนมัติ</p>
 </section>
 
 <section id="install">
@@ -110,11 +110,10 @@ footer{color:var(--muted);font-size:13px;margin-top:40px}
 
 <section id="open">
   <h2><span class="num">3</span>เปิดใช้งาน</h2>
-  <p class="lead">กดไอคอน MiniServe ครั้งเดียว แอปจะเปิด MiniServe รุ่นล่าสุดให้อัตโนมัติ</p>
+  <p class="lead">กดไอคอน MiniServe แอปเปิดที่ตัวมันเองเลย ไม่มีแอปอื่นเด้งขึ้นมา</p>
   <ul>
-    <li>จะเห็นหน้า Launcher แวบหนึ่ง แล้วหน้าต่าง MiniServe จะขึ้นมาแทน เป็นเรื่องปกติ</li>
-    <li>ต้องการเข้าหน้าตั้งค่า Launcher (เลือกรุ่น เลือก path ย้อนรุ่น): กด <kbd>Option</kbd> ค้างไว้ตอนเปิดแอป แล้วดูที่ <span class="ui">ตั้งค่าขั้นสูง</span></li>
     <li>ปิดหน้าต่าง MiniServe แล้วเว็บยังทำงานต่อ ถ้า <b>Quit</b> แอป เว็บทุกเว็บจะหยุด</li>
+    <li>เมนู <span class="ui">การตั้งค่า Mac</span> มี <span class="ui">ตรวจหาอัปเดต</span> และ <span class="ui">กลับไปเวอร์ชันก่อนหน้า…</span></li>
   </ul>
 </section>
 
@@ -183,11 +182,11 @@ footer{color:var(--muted);font-size:13px;margin-top:40px}
   <ol class="steps">
     <li>สร้างรุ่นใหม่ (ระบบจะทดสอบทั้งหมดก่อน ถ้าไม่ผ่านจะไม่เปลี่ยนรุ่น)
       <pre><code>./app/mac/source/scripts/build-mac.sh</code></pre></li>
-    <li><b>Quit</b> MiniServe ตัวที่เปิดอยู่</li>
-    <li>เปิด MiniServe ใหม่ แอปจะเปิดรุ่นล่าสุดจาก <code>patch/</code> ให้เอง</li>
+    <li>ในแอปจะขึ้นแถบสีเขียว <span class="ui">มีเวอร์ชันใหม่พร้อมแล้ว</span> (ภายใน 5 นาที หรือกด <span class="ui">การตั้งค่า Mac → ตรวจหาอัปเดต</span>)</li>
+    <li>กด <span class="ui">อัปเดตและเปิดใหม่</span> แอปจะปิด เปลี่ยนเป็นรุ่นใหม่ และเปิดขึ้นมาเอง เว็บหยุดชั่วคราวระหว่างนั้น</li>
   </ol>
-  <div class="note"><b>เมื่อไรต้องติดตั้งใหม่</b>เฉพาะตอนที่ตัว Launcher เปลี่ยน (นาน ๆ ครั้ง) ซึ่งจะแจ้งไว้ในบันทึกการเปลี่ยนแปลง ข้อมูลเว็บและการตั้งค่าใน <code>~/Library/Application Support/MiniServe/</code> ไม่ถูกลบเมื่ออัปเดตหรือติดตั้งใหม่</div>
-  <div class="warn"><b>ยังไม่ได้ดาวน์โหลดอัปเดตจากอินเทอร์เน็ต</b>แอปอ่าน <code>patch/</code> จากโฟลเดอร์ในเครื่อง ถ้าเป็นเครื่องอื่น ให้คัดลอกโฟลเดอร์ <code>patch/</code> ไปไว้ แล้วกด <kbd>Option</kbd> ตอนเปิด → <span class="ui">ตั้งค่าขั้นสูง → เลือก…</span> แล้วชี้ไปที่โฟลเดอร์นั้น</div>
+  <div class="note"><b>ปลอดภัยถ้ารุ่นใหม่มีปัญหา</b>ถ้ารุ่นใหม่ไม่ยืนยันว่าเริ่มทำงานได้ภายใน 60 วินาที ระบบจะกลับไปใช้รุ่นเดิมและไม่เสนอรุ่นนั้นอีก เปลี่ยนใจภายหลังได้ที่ <span class="ui">กลับไปเวอร์ชันก่อนหน้า…</span> ข้อมูลเว็บและการตั้งค่าใน <code>~/Library/Application Support/MiniServe/</code> ไม่ถูกแตะ ประวัติการอัปเดตอยู่ที่ <code>…/MiniServe/updater/update.log</code></div>
+  <div class="warn"><b>ยังไม่ได้ดาวน์โหลดอัปเดตจากอินเทอร์เน็ต</b>แอปอ่าน <code>patch/</code> ในเครื่องที่ build (ตำแหน่งถูกบันทึกไว้ตอน build) เครื่องอื่นยังต้องติดตั้งจาก .pkg รุ่นใหม่</div>
 </section>
 
 <section id="backup">
@@ -366,9 +365,10 @@ footer{color:var(--muted);font-size:13px;margin-top:40px}
 
 <section id="faq">
   <h2><span class="num">11</span>ปัญหาที่พบบ่อย</h2>
-  <details><summary>กดเปิดแล้วเด้งไปอีกแอป</summary><p>ปกติ แอปใน Applications คือ Launcher มันจะเปิด MiniServe ตัวจริงจาก patch แล้วปิดตัวเองเมื่อ MiniServe เริ่มทำงานสำเร็จ</p></details>
+  <details><summary>กดเปิดแล้วเด้งไปอีกแอป</summary><p>เกิดกับตัวติดตั้งรุ่นเก่าที่ใช้ Launcher ให้ติดตั้ง <code>MiniServe-Latest.pkg</code> รุ่นปัจจุบันหนึ่งครั้ง หลังจากนั้นแอปจะเปิดที่ตัวเองและอัปเดตตัวเอง</p></details>
+  <details><summary>แถบอัปเดตบอกว่า "ต้องติดตั้ง pkg ใหม่หนึ่งครั้ง"</summary><p>แอปต้องเป็นเจ้าของไฟล์ตัวเองจึงจะเปลี่ยนตัวเองได้ ตัวติดตั้งรุ่นปัจจุบันตั้งค่านี้ให้ ติดตั้ง <code>MiniServe-Latest.pkg</code> ใหม่หนึ่งครั้ง</p></details>
   <details><summary>ไอคอนใน Dock ยังเป็นรูปเดิมหลังติดตั้งใหม่</summary><p>macOS จำรูปไอคอนเก่าไว้ รอสักครู่หรือ logout แล้ว login ใหม่</p></details>
-  <details><summary>อัปเดตแล้วรุ่นใหม่เปิดไม่ขึ้น</summary><p>Launcher จะกลับไปใช้รุ่นที่เคยใช้ได้ให้อัตโนมัติ กด <kbd>Option</kbd> ตอนเปิด → <span class="ui">ตั้งค่าขั้นสูง</span> เพื่อ <span class="ui">ลองรุ่นล่าสุดอีกครั้ง</span> หรือ <span class="ui">ใช้เวอร์ชันก่อนหน้า</span></p></details>
+  <details><summary>อัปเดตแล้วรุ่นใหม่เปิดไม่ขึ้น</summary><p>ระบบกลับไปใช้รุ่นเดิมให้อัตโนมัติภายใน 60 วินาที ดูสาเหตุได้ที่ <code>~/Library/Application Support/MiniServe/updater/update.log</code></p></details>
   <details><summary>เปิด Portal แล้วพอร์ตชน</summary><p>Portal ใช้พอร์ต 18090 และ 18091 เปลี่ยนได้ในหน้า Customer Portal แอปจะไม่เปิดลิงก์และไม่หยุดโปรแกรมอื่นที่ใช้พอร์ตนั้นอยู่</p></details>
   <details><summary>ปิด Mac หรือ Mac หลับแล้วเว็บล่ม</summary><p>เว็บทำงานเฉพาะตอน Mac เปิดและล็อกอินอยู่ ใช้เมนู <span class="ui">การตั้งค่า Mac → ตั้งค่าเครื่องไม่ให้หลับ…</span> และ <span class="ui">เริ่มเมื่อเข้าสู่ระบบ</span></p></details>
   <details><summary>build ไม่ผ่าน ขึ้น "redefinition of module 'SwiftBridging'"</summary><p>เกิดจากไฟล์เก่าของ Command Line Tools สคริปต์ build แก้ให้อัตโนมัติแล้ว ถ้าต้องการแก้ถาวร: <code>sudo rm /Library/Developer/CommandLineTools/usr/include/swift/module.modulemap</code></p></details>

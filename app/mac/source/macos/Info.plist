@@ -8,6 +8,7 @@
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>MiniServeBuildID</key><string>__BUILD_ID__</string>
 <key>MiniServeManagedLaunch</key><true/>
+<key>MiniServePatchPath</key><string>__PATCH_PATH__</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>__VERSION__</string>
 <key>CFBundleVersion</key><string>__VERSION__</string>

@@ -34,6 +34,13 @@ import Foundation
         try publish()
         try fm.removeItem(at:executable)
         try check("incomplete release rejected") { rejects { _ = try ReleasePath.resolve(root,verifySignature:false) } }
+        try check("update offered for a different build") { SelfUpdate.shouldOffer(candidate:"0.8.0-b",current:"0.8.0-a",blocked:[]) }
+        try check("no update for the running build") { !SelfUpdate.shouldOffer(candidate:"0.8.0-a",current:"0.8.0-a",blocked:[]) }
+        try check("failed build is not offered again") { !SelfUpdate.shouldOffer(candidate:"0.8.0-b",current:"0.8.0-a",blocked:["0.8.0-b"]) }
+        try check("missing build id is not offered") { !SelfUpdate.shouldOffer(candidate:nil,current:"0.8.0-a",blocked:[]) }
+        try fm.createDirectory(at:root.appendingPathComponent("updater"),withIntermediateDirectories:true)
+        try Data("0.8.0-x\n0.8.0-y\n".utf8).write(to:root.appendingPathComponent("updater/blocked-builds.txt"))
+        try check("blocked builds file is read line by line") { SelfUpdate.blockedBuilds(in:root.appendingPathComponent("updater")) == ["0.8.0-x","0.8.0-y"] }
         let layout = root.appendingPathComponent("layout")
         let installDir = layout.appendingPathComponent("app/mac"), patchDir = layout.appendingPathComponent("patch")
         let launcher = installDir.appendingPathComponent("MiniServe Launcher.app")

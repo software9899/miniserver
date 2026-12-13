@@ -1,0 +1,7 @@
+#!/bin/bash
+# $2 = install location. Removes the old MiniServe Launcher (it was installed under the
+# same name) so the real MiniServe.app can take its place.
+app="$2/MiniServe.app"
+id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist" 2>/dev/null)"
+if [ "$id" = "local.miniserve.launcher" ]; then rm -rf "$app"; fi
+exit 0

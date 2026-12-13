@@ -1,0 +1,7 @@
+#!/bin/bash
+# $2 = install location. Gives the logged-in user ownership of MiniServe.app so the app
+# can replace itself when updating (like apps installed by drag-and-drop, e.g. VS Code).
+app="$2/MiniServe.app"
+user="$(stat -f%Su /dev/console)"
+if [ -d "$app" ] && [ -n "$user" ] && [ "$user" != "root" ]; then chown -R "$user:staff" "$app"; fi
+exit 0
