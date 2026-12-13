@@ -46,6 +46,11 @@ th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vert
 tr:last-child td{border-bottom:0}
 details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px}
 summary{font-weight:650;cursor:pointer}details p,details ol{margin:8px 0 0}
+.diagram{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:16px 0;overflow:auto}
+.diagram svg{display:block;width:100%;min-width:760px;height:auto;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans Thai",Tahoma,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--muted);margin:6px 4px 0}
+.legend i{display:inline-block;width:26px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.ok{color:#17834f;font-weight:700}.mid{color:#b07a00;font-weight:700}.no{color:#b3261e;font-weight:700}
 footer{color:var(--muted);font-size:13px;margin-top:40px}
 @media (max-width:860px){.layout{grid-template-columns:1fr}aside{position:static;height:auto}}
 @media print{aside{display:none}.layout{display:block}section{break-inside:avoid}}
@@ -66,7 +71,8 @@ footer{color:var(--muted);font-size:13px;margin-top:40px}
     <a href="#landing"><span>7</span>หน้า Landing page</a>
     <a href="#update"><span>8</span>อัปเดตรุ่นใหม่</a>
     <a href="#backup"><span>9</span>สำรองข้อมูล</a>
-    <a href="#faq"><span>10</span>ปัญหาที่พบบ่อย</a>
+    <a href="#security"><span>10</span>ความปลอดภัย</a>
+    <a href="#faq"><span>11</span>ปัญหาที่พบบ่อย</a>
   </nav>
 </aside>
 
@@ -194,8 +200,153 @@ footer{color:var(--muted);font-size:13px;margin-top:40px}
   </ul>
 </section>
 
+<section id="security">
+  <h2><span class="num">10</span>สถาปัตยกรรมความปลอดภัย</h2>
+  <p class="lead">ภาพรวมว่าคนจากอินเทอร์เน็ตเข้ามาถึงเว็บได้ทางไหน และแต่ละชั้นป้องกันอะไร</p>
+  <div class="warn"><b>ตรงไปตรงมา: ไม่มีระบบใดรับประกันได้ 100% ว่าจะไม่มีใครเจาะได้</b>สิ่งที่ MiniServe ทำคือ <b>ลดช่องทางโจมตีให้เหลือน้อยที่สุด</b> และมีหลายชั้นป้องกันซ้อนกัน (defense in depth) ถ้าชั้นหนึ่งพลาด ยังมีชั้นถัดไป ความปลอดภัยจริงยังขึ้นกับการตั้งค่าของคุณ ดูรายการตรวจด้านล่าง</div>
+
+  <div class="diagram" role="img" aria-label="แผนผังเส้นทางเครือข่ายและชั้นความปลอดภัยของ MiniServe">
+  <svg viewBox="0 0 960 640" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#17634d"/></marker>
+      <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#2f6fb5"/></marker>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b3261e"/></marker>
+    </defs>
+    <!-- Zone: Internet -->
+    <rect x="10" y="10" width="190" height="620" rx="16" fill="#f3f6f8" stroke="#cfd8dc"/>
+    <text x="105" y="38" text-anchor="middle" font-size="15" font-weight="700" fill="#455a64">อินเทอร์เน็ต</text>
+    <rect x="30" y="70" width="150" height="70" rx="12" fill="#fff" stroke="#b0bec5"/>
+    <text x="105" y="100" text-anchor="middle" font-size="14" font-weight="650">👥 ลูกค้า / ผู้ชม</text>
+    <text x="105" y="120" text-anchor="middle" font-size="12" fill="#607d8b">เข้าผ่าน HTTPS</text>
+    <rect x="30" y="480" width="150" height="70" rx="12" fill="#fff5f5" stroke="#e57373"/>
+    <text x="105" y="510" text-anchor="middle" font-size="14" font-weight="650">🕵️ ผู้โจมตี</text>
+    <text x="105" y="530" text-anchor="middle" font-size="12" fill="#b3261e">สแกนพอร์ต / ยิงตรง IP</text>
+
+    <!-- Zone: Cloudflare -->
+    <rect x="230" y="10" width="190" height="300" rx="16" fill="#fff8ef" stroke="#f3c48b"/>
+    <text x="325" y="38" text-anchor="middle" font-size="15" font-weight="700" fill="#a15c00">Cloudflare (ภายนอก)</text>
+    <rect x="248" y="62" width="154" height="226" rx="12" fill="#fff" stroke="#f3c48b"/>
+    <text x="325" y="88" text-anchor="middle" font-size="14" font-weight="700">☁️ Edge</text>
+    <text x="262" y="114" font-size="12">🔒 HTTPS/TLS</text>
+    <text x="262" y="136" font-size="12">🛡️ กัน DDoS ระดับเครือข่าย</text>
+    <text x="262" y="158" font-size="12">🙈 ซ่อน IP จริงของ Mac</text>
+    <text x="262" y="180" font-size="12">🌐 ส่งต่อเฉพาะ hostname</text>
+    <text x="276" y="198" font-size="12">ที่ตั้งไว้</text>
+    <text x="262" y="226" font-size="11" fill="#8d6e63">เป็นบริการของ Cloudflare</text>
+    <text x="262" y="244" font-size="11" fill="#8d6e63">ไม่ใช่ของ MiniServe</text>
+
+    <!-- Zone: Home network -->
+    <rect x="450" y="10" width="500" height="620" rx="16" fill="#f1f8f4" stroke="#a5d6b7"/>
+    <text x="700" y="38" text-anchor="middle" font-size="15" font-weight="700" fill="#17634d">เครือข่ายบ้าน / ออฟฟิศ</text>
+    <!-- Router -->
+    <rect x="470" y="460" width="120" height="110" rx="12" fill="#fff" stroke="#90a4ae"/>
+    <text x="530" y="490" text-anchor="middle" font-size="14" font-weight="700">📶 Router</text>
+    <text x="530" y="512" text-anchor="middle" font-size="12">NAT</text>
+    <text x="530" y="532" text-anchor="middle" font-size="12" fill="#17834f" font-weight="700">ไม่เปิดพอร์ตขาเข้า</text>
+    <text x="530" y="552" text-anchor="middle" font-size="11" fill="#607d8b">(ไม่ทำ Port Forward)</text>
+    <!-- LAN device -->
+    <rect x="470" y="590" width="120" height="34" rx="10" fill="#fff" stroke="#90a4ae"/>
+    <text x="530" y="612" text-anchor="middle" font-size="12">💻 เครื่องใน LAN</text>
+
+    <!-- Mac -->
+    <rect x="610" y="60" width="325" height="560" rx="16" fill="#ffffff" stroke="#17634d" stroke-width="2"/>
+    <text x="772" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="#17634d">🖥️ Mac ที่รัน MiniServe</text>
+    <rect x="622" y="96" width="301" height="26" rx="8" fill="#e9f5ee"/>
+    <text x="772" y="114" text-anchor="middle" font-size="12" fill="#17634d" font-weight="650">🧱 macOS Firewall (แนะนำให้เปิด)</text>
+    <!-- cloudflared -->
+    <rect x="630" y="134" width="285" height="50" rx="10" fill="#fff8ef" stroke="#f3c48b"/>
+    <text x="772" y="156" text-anchor="middle" font-size="13" font-weight="700">cloudflared (Tunnel)</text>
+    <text x="772" y="174" text-anchor="middle" font-size="10.5" fill="#6d4c41">เชื่อมต่อ "ออก" อย่างเดียว · ตรวจ SHA256 · token ใน Keychain</text>
+    <!-- loopback zone -->
+    <rect x="630" y="198" width="285" height="250" rx="12" fill="#f6fbf8" stroke="#a5d6b7" stroke-dasharray="5 4"/>
+    <text x="644" y="218" font-size="12" fill="#17634d" font-weight="700">ภายในเครื่อง (127.0.0.1)</text>
+    <rect x="642" y="228" width="261" height="62" rx="10" fill="#fff" stroke="#17634d"/>
+    <text x="654" y="250" font-size="13" font-weight="700">Customer Portal :18090</text>
+    <text x="654" y="268" font-size="11" fill="#455a64">รหัสผ่าน PBKDF2 600,000 รอบ · จำกัด login</text>
+    <text x="654" y="283" font-size="11" fill="#455a64">ฟังเฉพาะ 127.0.0.1 · admin อนุมัติเอง</text>
+    <rect x="642" y="298" width="261" height="62" rx="10" fill="#fff" stroke="#17634d"/>
+    <text x="654" y="320" font-size="13" font-weight="700">เว็บลูกค้า :18091</text>
+    <text x="654" y="338" font-size="11" fill="#455a64">CSP sandbox แยก origin จาก Portal</text>
+    <text x="654" y="353" font-size="11" fill="#455a64">ตรวจ ZIP: path แปลก, symlink, zip bomb</text>
+    <rect x="642" y="368" width="261" height="70" rx="10" fill="#fff" stroke="#17634d"/>
+    <text x="654" y="390" font-size="13" font-weight="700">Hosting :8088</text>
+    <text x="654" y="408" font-size="11" fill="#455a64">GET/HEAD เท่านั้น · ไม่แสดงรายการไฟล์</text>
+    <text x="654" y="423" font-size="11" fill="#455a64">ไม่ให้เปิด dotfile/symlink · header ≤16KB</text>
+    <text x="654" y="434" font-size="10" fill="#b07a00">เปิด LAN ได้ (ค่าเริ่มต้น) → ฟัง 0.0.0.0</text>
+    <!-- data -->
+    <rect x="630" y="462" width="285" height="146" rx="12" fill="#fff" stroke="#90a4ae"/>
+    <text x="772" y="484" text-anchor="middle" font-size="13" font-weight="700">🔐 ข้อมูล</text>
+    <text x="644" y="506" font-size="11.5">• Keychain: token Tunnel, รหัส .p12</text>
+    <text x="644" y="526" font-size="11.5">• ฐานข้อมูล Portal (SQLite) ในบัญชีผู้ใช้</text>
+    <text x="644" y="546" font-size="11.5">• Log ตัด token/รหัสผ่านออก</text>
+    <text x="644" y="566" font-size="11.5">• Backup มี SHA256 ตรวจไฟล์เสีย</text>
+    <text x="644" y="586" font-size="11.5">• แอปอัปเดตต้องตรวจลายเซ็น + build ID</text>
+
+    <!-- Flows -->
+    <path d="M180,105 L246,105" stroke="#17634d" stroke-width="3" fill="none" marker-end="url(#ag)"/>
+    <text x="213" y="96" text-anchor="middle" font-size="11" fill="#17634d" font-weight="700">HTTPS</text>
+    <path d="M630,160 C520,160 470,200 404,200" stroke="#17634d" stroke-width="3" fill="none" marker-end="url(#ag)"/>
+    <text x="520" y="150" text-anchor="middle" font-size="11" fill="#17634d" font-weight="700">อุโมงค์เข้ารหัส</text>
+    <text x="520" y="214" text-anchor="middle" font-size="11" fill="#17634d">Mac เป็นฝ่ายต่อออกไปเอง</text>
+    <path d="M880,184 L880,226" stroke="#17634d" stroke-width="3" fill="none" marker-end="url(#ag)"/>
+    <path d="M590,607 C615,607 615,410 640,410" stroke="#2f6fb5" stroke-width="2.5" fill="none" marker-end="url(#ab)" stroke-dasharray="6 4"/>
+    <text x="604" y="456" font-size="10.5" fill="#2f6fb5" transform="rotate(-90 604 456)">LAN :8088</text>
+    <!-- Attacker blocked -->
+    <path d="M180,515 L464,515" stroke="#b3261e" stroke-width="3" fill="none" marker-end="url(#ar)" stroke-dasharray="8 5"/>
+    <circle cx="440" cy="515" r="15" fill="#fff" stroke="#b3261e" stroke-width="3"/>
+    <path d="M430,505 L450,525 M450,505 L430,525" stroke="#b3261e" stroke-width="3"/>
+    <text x="320" y="505" text-anchor="middle" font-size="11.5" fill="#b3261e" font-weight="700">ไม่มีพอร์ตเปิดให้ต่อเข้า</text>
+    <text x="320" y="540" text-anchor="middle" font-size="11" fill="#b3261e">ยิงตรง IP แล้วเจอทางตัน</text>
+  </svg>
+  <div class="legend"><span><i style="border-color:#17634d"></i>เส้นทางที่แนะนำ (ผ่าน Cloudflare Tunnel)</span><span><i style="border-color:#2f6fb5;border-top-style:dashed"></i>เครื่องในวง LAN เดียวกัน</span><span><i style="border-color:#b3261e;border-top-style:dashed"></i>การโจมตีตรงที่ถูกปิดกั้น</span></div>
+  </div>
+
+  <h3>ทำไมเส้นทางนี้ปลอดภัยกว่าการเปิดพอร์ต</h3>
+  <ul>
+    <li><b>ไม่มีประตูเปิดจากนอกบ้าน:</b> Mac เป็นฝ่ายต่อออกไปหา Cloudflare เอง router จึงไม่ต้องเปิดพอร์ตขาเข้า การสแกนพอร์ตจาก IP บ้านคุณจะไม่เจอบริการของ MiniServe</li>
+    <li><b>Portal และเว็บลูกค้าไม่ฟังเครือข่ายภายนอกเลย:</b> ผูกไว้ที่ <code>127.0.0.1</code> เข้าได้เฉพาะจากในเครื่อง (ผ่าน cloudflared) เท่านั้น</li>
+    <li><b>IP จริงถูกซ่อน:</b> คนภายนอกเห็นแค่ Cloudflare</li>
+  </ul>
+
+  <h3>ชั้นป้องกันทั้งหมด</h3>
+  <table>
+    <tr><th>ชั้น</th><th>ป้องกันอะไร</th><th>ใครดูแล</th></tr>
+    <tr><td>Cloudflare Edge</td><td>เข้ารหัส HTTPS, ดูดซับ DDoS ระดับเครือข่าย, ซ่อน IP</td><td>Cloudflare</td></tr>
+    <tr><td>Router (NAT, ไม่ Port Forward)</td><td>ปิดการเชื่อมต่อขาเข้าทั้งหมดจากอินเทอร์เน็ต</td><td>คุณ (ค่าเริ่มต้นของ router ส่วนใหญ่)</td></tr>
+    <tr><td>macOS Firewall</td><td>กันแอปอื่น/พอร์ตอื่นในเครื่องจากเครือข่าย</td><td>คุณ (ต้องเปิดเอง)</td></tr>
+    <tr><td>Tunnel (cloudflared)</td><td>เชื่อมต่อออกอย่างเดียว, ตรวจ SHA256 ก่อนรัน, token เก็บใน Keychain</td><td>MiniServe</td></tr>
+    <tr><td>Hosting server</td><td>รับแค่ GET/HEAD, จำกัด header 16 KB และ 64 connection, เปิดไฟล์แบบกัน symlink/path traversal, ไม่แสดงรายการไฟล์, ไม่เปิด dotfile, โดเมนที่ไม่รู้จักตอบ 404</td><td>MiniServe</td></tr>
+    <tr><td>Customer Portal</td><td>รหัสผ่าน ≥12 ตัว เก็บแบบ PBKDF2-SHA256 600,000 รอบ, จำกัดการลอง login, แยกสิทธิ์ลูกค้า/admin, ลูกค้าอนุมัติตัวเองไม่ได้, กันเลขอ้างอิงโอนซ้ำ</td><td>MiniServe</td></tr>
+    <tr><td>เว็บที่ลูกค้าอัปโหลด</td><td>ตรวจ ZIP (path แปลก, symlink, ไฟล์ซ้ำ, CRC, zip bomb), รันใน CSP sandbox คนละ origin กับ Portal จึงขโมย session ของ Portal ไม่ได้</td><td>MiniServe</td></tr>
+    <tr><td>ข้อมูลและการอัปเดต</td><td>Secret ใน Keychain, log ตัดข้อมูลลับ, backup ตรวจ SHA256, แอปรุ่นใหม่ต้องผ่านการตรวจลายเซ็นและ build ID ก่อนเปิด</td><td>MiniServe</td></tr>
+  </table>
+
+  <h3>สิ่งที่ยังไม่ครอบคลุม (ควรรู้)</h3>
+  <table>
+    <tr><th>ความเสี่ยง</th><th>ระดับ</th><th>รายละเอียด / วิธีลด</th></tr>
+    <tr><td>เปิด Port Forward ตรงเข้า Mac</td><td class="no">สูง</td><td>ถ้าใช้ "เส้นทางตรง" (Router forward 80/443 → Mac) Mac จะถูกเข้าถึงจากอินเทอร์เน็ตโดยตรงและเห็น IP จริง แนะนำใช้ Tunnel แทน</td></tr>
+    <tr><td>Hosting เปิดให้ LAN (ค่าเริ่มต้น)</td><td class="mid">กลาง</td><td>ทุกเครื่องใน Wi-Fi เดียวกันเปิดเว็บ :8088 ได้ ถ้าใช้ Wi-Fi สาธารณะ/ร่วมกับคนอื่น ให้ปิดตัวเลือก LAN</td></tr>
+    <tr><td>ยังไม่มี 2FA และยืนยันอีเมล</td><td class="mid">กลาง</td><td>บัญชี admin ป้องกันด้วยรหัสผ่านอย่างเดียว ใช้รหัสยาวและไม่ซ้ำที่อื่น และใช้ Cloudflare Access ครอบหน้า admin ได้ถ้าต้องการ</td></tr>
+    <tr><td>การจำกัด login เป็นแบบรวมทั้งระบบ</td><td class="mid">กลาง</td><td>กันการเดารหัสได้ แต่ถ้ามีคนยิง login ถี่ ๆ ผู้ใช้จริงอาจต้องรอ 1 นาที ใช้ Rate limiting/WAF ของ Cloudflare ช่วยได้</td></tr>
+    <tr><td>ความปลอดภัยของตัว Mac</td><td class="mid">กลาง</td><td>ถ้า Mac ติดมัลแวร์หรือมีคนเข้าถึงเครื่อง ข้อมูลทั้งหมดเสี่ยง เปิด FileVault, อัปเดต macOS, ตั้งรหัสล็อกหน้าจอ</td></tr>
+    <tr><td>แอปยังไม่เซ็น Developer ID</td><td class="mid">กลาง</td><td>macOS ตรวจที่มาของแอปไม่ได้เต็มที่ ติดตั้งจากไฟล์ที่ build เองหรือแหล่งที่เชื่อถือเท่านั้น</td></tr>
+    <tr><td>ไม่มี WAF/ตรวจจับการบุกรุกในตัว</td><td class="ok">ต่ำ</td><td>เว็บเป็น static ไม่มี backend ให้เจาะ เปิด WAF ของ Cloudflare เพิ่มได้</td></tr>
+  </table>
+
+  <h3>รายการตรวจ: ทำให้ปลอดภัยที่สุด</h3>
+  <ol class="steps">
+    <li>แชร์ออกอินเทอร์เน็ตด้วย <b>Cloudflare Tunnel</b> เท่านั้น และ <b>อย่าเปิด Port Forward</b> ที่ router</li>
+    <li>เปิด <span class="ui">System Settings → Network → Firewall</span> ของ macOS</li>
+    <li>ถ้าไม่ต้องการให้เครื่องอื่นใน Wi-Fi เปิดเว็บได้ ให้ปิดตัวเลือก LAN ในหน้า Network &amp; Domains</li>
+    <li>เปิด <b>FileVault</b> และอัปเดต macOS สม่ำเสมอ</li>
+    <li>ใช้รหัสผ่าน admin ยาว ไม่ซ้ำที่อื่น และเก็บรหัสกู้คืนไว้ที่ปลอดภัย</li>
+    <li>ในบัญชี Cloudflare: เปิด WAF/Rate limiting และพิจารณาใช้ Cloudflare Access ครอบหน้า admin</li>
+    <li>เลือกเฉพาะโฟลเดอร์ build ที่ตั้งใจเผยแพร่ใน Hosting และคัดลอก backup ไปเก็บนอกเครื่อง</li>
+  </ol>
+</section>
+
 <section id="faq">
-  <h2><span class="num">10</span>ปัญหาที่พบบ่อย</h2>
+  <h2><span class="num">11</span>ปัญหาที่พบบ่อย</h2>
   <details><summary>กดเปิดแล้วเด้งไปอีกแอป</summary><p>ปกติ แอปใน Applications คือ Launcher มันจะเปิด MiniServe ตัวจริงจาก patch แล้วปิดตัวเองเมื่อ MiniServe เริ่มทำงานสำเร็จ</p></details>
   <details><summary>ไอคอนใน Dock ยังเป็นรูปเดิมหลังติดตั้งใหม่</summary><p>macOS จำรูปไอคอนเก่าไว้ รอสักครู่หรือ logout แล้ว login ใหม่</p></details>
   <details><summary>อัปเดตแล้วรุ่นใหม่เปิดไม่ขึ้น</summary><p>Launcher จะกลับไปใช้รุ่นที่เคยใช้ได้ให้อัตโนมัติ กด <kbd>Option</kbd> ตอนเปิด → <span class="ui">ตั้งค่าขั้นสูง</span> เพื่อ <span class="ui">ลองรุ่นล่าสุดอีกครั้ง</span> หรือ <span class="ui">ใช้เวอร์ชันก่อนหน้า</span></p></details>
