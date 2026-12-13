@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source scripts/swift-env.sh
 VERSION="$(tr -d '\n' < VERSION)"
 RELEASE_ID="$VERSION-$(date +%Y%m%d-%H%M%S)-$$"
 # app/mac/ = ตัวติดตั้งครั้งแรก (MiniServe-Latest.pkg, Launcher); patch/ (ชั้นบนสุด) = release ที่อัปเดตเรื่อยๆ
@@ -8,7 +9,7 @@ APP="../../../patch/releases/$RELEASE_ID/MiniServe.app"
 STAGE="build/artifacts-$RELEASE_ID"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" build/swift-cache "$STAGE"
 sed -e "s/__VERSION__/$VERSION/g" -e "s/__BUILD_ID__/$RELEASE_ID/g" macos/Info.plist > "$APP/Contents/Info.plist"
-xcrun swiftc macos/MiniServe.swift macos/NativeServer.swift macos/Tunnel.swift macos/Maintenance.swift macos/Portal.swift macos/PortalDatabase.swift macos/PortalUI.swift \
+xcrun swiftc ${SWIFT_FIX_FLAGS[@]+"${SWIFT_FIX_FLAGS[@]}"} macos/MiniServe.swift macos/NativeServer.swift macos/Tunnel.swift macos/Maintenance.swift macos/Portal.swift macos/PortalDatabase.swift macos/PortalUI.swift \
   -parse-as-library -swift-version 5 -O -target arm64-apple-macos13.0 \
   -module-cache-path "$PWD/build/swift-cache" \
   -framework SwiftUI -framework Network -framework Security -framework ServiceManagement \
